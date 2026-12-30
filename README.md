@@ -57,3 +57,20 @@ Lilt 是供個人非商業使用的獨立專案，與 Spotify 無隸屬關係。
 Lilt is an independent, unofficial project for personal, non-commercial use. Each user supplies their own credentials. Soloist is obtained separately from Spotify. Never post your API key, authorization URL or local data folder in an issue.
 
 [資料與解除連結 · Privacy](docs/guide.md#資料與解除連結) · [建置與測試 · Build](docs/build.md) · [Spotify Developer Policy](https://developer.spotify.com/policy) · [問題回報 · Issues](https://github.com/s930170280227-lab/Lilt/issues)
+
+## 致謝 · Acknowledgements
+
+感謝以下專案的作者與貢獻者分享設計與實作，讓 Lilt 在開發時有了具體的參考。
+
+Thank you to the authors and contributors of these projects for sharing their work.
+
+- [Spotifast](https://github.com/crmne/spotifast) — 點歌後立即更新播放列，以及切換裝置後的續播設計。<br>
+  Inspired how Lilt updates the playback bar as soon as you select a track and resumes playback after a device switch.
+- [spotify-player](https://github.com/aome510/spotify-player) — 將專輯封面載入與播放控制分開處理，並快取最近看過的封面。<br>
+  Inspired how Lilt loads and caches album artwork while keeping playback controls responsive.
+- [ICP-MS Explorer](https://github.com/s930170280227-lab/icp-ms-explorer) — Lilt 的青綠色按鈕、霧白背景與深藍文字沿用了這個專案的配色。<br>
+  Inspired Lilt’s teal buttons, off-white backgrounds and navy text.
+
+也特別感謝 **Spotify** 提供 [Web API](https://developer.spotify.com/personal/documentation/web-api)、[Soloist](https://developer.spotify.com/personal/documentation/soloist)、[Spotify Connect](https://support.spotify.com/tw/article/spotify-connect/) 與開發文件，讓 Lilt 能讀取個人歌單、在電腦上播放音樂，並在裝置間切換播放。
+
+Special thanks to **Spotify** for the Web API, Soloist, Spotify Connect and developer documentation that make playlist access, local playback and device switching possible in Lilt.
