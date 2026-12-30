@@ -14,21 +14,43 @@
 
 ### 1. 取得第一欄的 Client ID
 
-1. 在 Lilt 按 **複製 Redirect URI**，看到「已複製 Redirect URI」後，按旁邊的 **開發者後台 ↗**。
-2. 登入 [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)，按 **Create app**。若已有專供 Lilt 使用的應用程式，打開 **Basic Information → App details → Edit** 檢查設定即可。
-3. 依下表填入資料。若出現 API 選項，選 **Web API**。確認已將回呼網址加入清單，閱讀並同意條款後按 **Save**。
+以下三張截圖取自 [Spotify 官方開發者文件](https://developer.spotify.com/personal/documentation/web-api/concepts/apps)。後台版面可能稍有不同。**圖中的網址和 Client ID 都是範例，請勿照抄。**
+
+#### A. 建立個人應用程式
+
+在 Lilt 按 **複製 Redirect URI**，看到「已複製 Redirect URI」後，按旁邊的 **開發者後台 ↗**。登入 [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)，按 **Create app**。若已經為 Lilt 建立過 App，直接打開該 App，從下方 B 開始。
 
 | 後台欄位 | 填寫範例 |
 | --- | --- |
 | App name | My Lilt Player |
 | App description | A desktop player for my personal playlists. |
-| Redirect URIs | 貼上剛才複製的完整網址。若旁邊有 **Add**，先按一下。 |
+| Website | 可留空。 |
+| Redirect URI | 貼上剛才從 Lilt 複製的完整網址。若旁邊有 **Add**，按一下將網址加入清單。 |
+| Which API/SDKs are you planning to use? | 若有這一欄，勾選 **Web API**。 |
+
+**請用這一行取代圖中的範例網址**，保留結尾的 `/callback`。
 
 ```text
 http://127.0.0.1:43829/callback
 ```
 
-4. 回到應用程式總覽，複製 **Client ID**，貼回 Lilt 第一欄。Lilt 使用 PKCE 授權，不需要 Client Secret。
+![Spotify 建立 App 表單。Redirect URI 在 Website 下方，Web API 在選項左上角，Save 在左下角。](images/SpotifyCreateApp.png)
+
+確認網址正確後，閱讀條款與設計規範。若同意，勾選最下方的核取方塊，再按左下角 **Save**。
+
+#### B. 打開應用程式設定
+
+儲存後，如果總覽直接顯示 **Client ID**，就可以複製。若看到下圖的 **Home** 頁面，按右上角的 **Settings**。畫面中央顯示「No data」也可以繼續。
+
+![Spotify App 總覽。Settings 按鈕在右上角。](images/SpotifyAppHome.png)
+
+#### C. 複製自己的 Client ID
+
+在 **Basic Information** 第一個區塊找到 **Client ID**，按字串右側的複製圖示，貼回 Lilt 的第一欄。**不用按 View client secret**。第二欄需要的是下一步另外取得的 Soloist API Key。
+
+![Spotify 設定頁。最上方的 Client ID 旁有複製圖示，下方 Redirect URIs 可核對網址，左下角有 Edit。](images/SpotifyAppSettings.png)
+
+**已經有 App 的人**，請檢查 **Redirect URIs** 是否列出 `http://127.0.0.1:43829/callback`。若沒有，按左下角 **Edit**，或新版介面 **App details** 旁的 **Edit**，新增上述網址並儲存。圖中的 `localhost` 範例不適用於 Lilt。
 
 ### 2. 取得第二欄的 Soloist API Key
 
@@ -91,10 +113,12 @@ Lilt 向 Spotify 讀取帳號、個人歌單、已按讚歌曲、封面、播放
 ![Sign-in screen with empty Client ID and Soloist API Key fields](images/Setup.png)
 
 1. Extract the Windows ZIP and run `Lilt.exe`. Install the [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) if prompted. Use the same Premium account throughout.
-2. Click **複製 Redirect URI**. In the [Developer Dashboard](https://developer.spotify.com/dashboard), choose **Create app**, add a name and description, and register `http://127.0.0.1:43829/callback` under **Redirect URIs**. Choose Web API if asked. Review the terms and save. Copy **Client ID** from the app overview into the first field. Lilt does not use your Client Secret.
+2. Click **複製 Redirect URI**. In the [Developer Dashboard](https://developer.spotify.com/dashboard), choose **Create app**, add a name and description, and register `http://127.0.0.1:43829/callback` under **Redirect URIs**. Choose Web API if asked. Review the terms and save. If the overview does not show your **Client ID**, open **Settings → Basic Information**. Copy your own ID into the first field. Lilt does not use your Client Secret.
 3. Click **取得金鑰** to [generate your own Soloist key](https://developer.spotify.com/dashboard/soloist). Paste it into the second field. Wait for **已就緒**. If the download fails, expand Soloist and click **重試** to retry or **手動選取** to select `soloist.exe` from the extracted [official Windows x64 archive](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates).
 4. Click **登入 Spotify**. Review and approve the permissions in your browser on this PC within four minutes. If Spotify rejects the redirect URI, check the port and path above, including the absence of a trailing slash.
 5. Once playlists appear, keep Lilt open. In the Spotify desktop app, open the device picker and choose the name shown under the turntable on the login screen, such as **Lilt · Studio**. If it is missing, check the account and local network. Double-click a track in Lilt to test playback.
+
+**Dashboard screenshots** · [Create app](images/SpotifyCreateApp.png) → [Open Settings](images/SpotifyAppHome.png) → [Copy Client ID](images/SpotifyAppSettings.png). Spotify’s screenshots show sample values. Use the Lilt redirect URI above and your own Client ID.
 
 Lilt reads your profile, playlists, liked tracks, artwork, devices and playback state to display your library and control playback. It has no project-operated backend or analytics. Windows protects the refresh token with DPAPI. Soloist manages the key, pairing and cache. Keep the local data folder private. Choose **設定 → 帳號與播放設定 → 中斷連結** to disconnect and clear the local session and Soloist data. You can also [revoke access on Spotify](https://www.spotify.com/account/apps/).
 
