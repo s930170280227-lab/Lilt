@@ -54,9 +54,18 @@ http://127.0.0.1:43829/callback
 
 ### 2. 取得第二欄的 Soloist API Key
 
-1. 在 Lilt 按 **取得金鑰 ↗**，或開啟 [Soloist API Key 頁面](https://developer.spotify.com/dashboard/soloist)。
-2. 建立自己的個人金鑰，複製後貼到 **Soloist API Key**。金鑰只供本人使用，請勿貼到 GitHub、聊天室或截圖中。
-3. 檢查兩個欄位下方的 **Soloist**。第一次啟動會從 Spotify 下載本機播放程式並驗證簽章。看到「已就緒」就能繼續。
+在 Lilt 第二欄旁按 **取得金鑰 ↗**，或直接開啟 [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist)。使用剛才建立 App 的同一個 Premium 帳號登入。以下為手機版畫面，在電腦上找相同的按鈕即可。
+
+| ① 閱讀 Spotify 條款 | ② 建立個人金鑰 |
+| :---: | :---: |
+| <img src="images/SoloistTerms.png" width="275" alt="Spotify Terms 視窗中有條款核取方塊，下方是紫色 Accept 按鈕"> | <img src="images/SoloistGenerate.png" width="275" alt="Spotify Soloist API Key 頁面，Your API key 區塊中的紫色 Generate API Key 按鈕"> |
+| 若出現條款，閱讀並同意後，勾選方框再按 **Accept**。 | 在 **Your API key** 區塊按 **Generate API Key**。 |
+
+**③ 複製並貼回 Lilt**　金鑰出現後，按金鑰下方的 **Copy**，回到 Lilt，點第二欄 **Soloist API Key**，按 Ctrl + V。若進入頁面時已看到自己的金鑰，直接按 **Copy** 即可。**Rotate API Key** 會更換金鑰，只要複製時請勿點選。
+
+金鑰只供本人使用，請勿貼到 GitHub、聊天室或截圖中。確認 Lilt 兩個欄位下方的 **Soloist** 顯示「已就緒」，就能進行下一步。首次開啟時，Lilt 會從 Spotify 下載本機播放程式並驗證簽章。
+
+截圖出處為 [Zabriskije 在 Volumio 社群分享的 Spotify 操作畫面](https://community.volumio.com/t/spotify-on-volumio-soloist-is-now-the-recommended-plugin/78369)。使用 Lilt 無須安裝 Volumio。另可參閱 [Spotify 官方 Soloist 入門指南](https://developer.spotify.com/personal/documentation/soloist/tutorials/getting-started)。
 
 如果下載失敗，展開 **Soloist**，按 **重試**。也可以從 [Spotify 官方下載頁](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates) 選 **x86_64 Windows**，解壓縮後按 **手動選取**，指定 `soloist.exe`。若要自行管理版本，可取消勾選「自動下載與更新」。
 
@@ -114,7 +123,7 @@ Lilt 向 Spotify 讀取帳號、個人歌單、已按讚歌曲、封面、播放
 
 1. Extract the Windows ZIP and run `Lilt.exe`. Install the [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) if prompted. Use the same Premium account throughout.
 2. Click **複製 Redirect URI**. In the [Developer Dashboard](https://developer.spotify.com/dashboard), choose **Create app**, add a name and description, and register `http://127.0.0.1:43829/callback` under **Redirect URIs**. Choose Web API if asked. Review the terms and save. If the overview does not show your **Client ID**, open **Settings → Basic Information**. Copy your own ID into the first field. Lilt does not use your Client Secret.
-3. Click **取得金鑰** to [generate your own Soloist key](https://developer.spotify.com/dashboard/soloist). Paste it into the second field. Wait for **已就緒**. If the download fails, expand Soloist and click **重試** to retry or **手動選取** to select `soloist.exe` from the extracted [official Windows x64 archive](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates).
+3. Click **取得金鑰** to open [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist). If prompted, [review the terms](images/SoloistTerms.png) and click **Accept** if you agree. Under **Your API key**, click [Generate API Key](images/SoloistGenerate.png). If a key is already present, simply click **Copy** below it. Paste the key into Lilt’s second field and wait for **已就緒**. If the download fails, expand Soloist and click **重試** to retry or **手動選取** to select `soloist.exe` from the extracted [official Windows x64 archive](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates).
 4. Click **登入 Spotify**. Review and approve the permissions in your browser on this PC within four minutes. If Spotify rejects the redirect URI, check the port and path above, including the absence of a trailing slash.
 5. Once playlists appear, keep Lilt open. In the Spotify desktop app, open the device picker and choose the name shown under the turntable on the login screen, such as **Lilt · Studio**. If it is missing, check the account and local network. Double-click a track in Lilt to test playback.
 
