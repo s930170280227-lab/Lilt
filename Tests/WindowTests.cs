@@ -257,7 +257,39 @@ static partial class Program
             Check(MatchesSize(488,138) && front.TinyNow.IsVisible && !front.Songs.IsVisible &&
                 Corner()==fullCorner,"Mini to strip keeps the corner and shows the current track");
             CaptureMini("TinyDark");
+            var playPoint=Screen(front.Play,0,0);
+            var panePoint=Screen(front.ControlPane,0,0);
+            void SetNotice(string text)
+            {
+                front.Notice.Text=text;
+                front.UpdateNotice();
+                Flush();
+            }
+            void CheckStripNotice(string text)
+            {
+                SetNotice(text);
+                Check(MatchesSize(488,138) && front.MinHeight==138 && Corner()==fullCorner &&
+                    Screen(front.ControlPane,0,0)==panePoint && Screen(front.Play,0,0)==playPoint &&
+                    !front.Notice.IsVisible && front.TinyNotice.IsVisible==(text.Length>0) &&
+                    (string)front.TinyNotice.Tag==text,
+                    $"Strip stays fixed with {text.Length} status characters");
+            }
+            CheckStripNotice("正在確認播放狀態…");
+            CaptureMini("TinyNotice");
+            const string warning="Spotify 尚未確認播放，請再試一次。\n請確認播放裝置。";
+            CheckStripNotice(warning);
+            var hint=(ToolTip)front.TinyNotice.ToolTip;
+            hint.PlacementTarget=front.TinyNotice;
+            hint.IsOpen=true;
+            Flush();
+            Check(hint.IsVisible && ((TextBlock)hint.Content).Text==warning,"The full multiline status is readable in the strip tooltip");
+            hint.IsOpen=false;
+            CheckStripNotice("");
+            CheckStripNotice(warning);
             Press(front.MiniSwitch);
+            Check(front.Notice.IsVisible && !front.TinyNotice.IsVisible && front.Notice.Text==warning,
+                "Leaving strip restores the inline warning");
+            SetNotice("");
             Check(Corner()==fullCorner && front.SortTracks.IsVisible && !front.MiniSortTracks.IsVisible &&
                 front.Songs.Items[0] is Song {Index:7},"Expand keeps bottom right and mini sort");
             Press(front.SortTracks);
@@ -341,6 +373,10 @@ static partial class Program
             Check(front.TinyPopup.IsOpen && front.MiniLists.Items.Count==5 && front.TinySongs.Items.Count==8 &&
                 front.TinySongs.Tag as string=="id1" && front.MiniLists.SelectedIndex==1,"Two-column popup follows shared playback and library");
             SaveControl(front.TinyHost,"TinyLibrary",Brushes.LightGray);
+            SetNotice("正在確認播放狀態…");
+            Check(front.TinyPopup.IsOpen && front.TinyNotice.IsVisible && MatchesSize(488,138),
+                "A status update keeps the playlist popup open");
+            SetNotice("");
             front.TinySortTracks.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Flush();
             var stripSort=front.TinySortTracks.ContextMenu!;

@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.0/Lilt-1.8.0-Windows-x64.zip">下載 Windows x64 · Download v1.8.0</a></strong>
-  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.0/Lilt-1.8.0-Windows-x64.zip.sha256">SHA-256</a>
+  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.1/Lilt-1.8.1-Windows-x64.zip">下載 Windows x64 · Download v1.8.1</a></strong>
+  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.1/Lilt-1.8.1-Windows-x64.zip.sha256">SHA-256</a>
   · <a href="docs/guide.md">首次登入圖解</a>
   · <a href="docs/guide.md#english">English guide</a>
   · <a href="docs/security.md">驗證下載檔 · Verify</a>
@@ -23,9 +23,9 @@
 
 <p align="center"><img src="docs/images/TinyLight.png" width="488" alt="超迷你模式，左側顯示藍色公路和歌手季晴，右側可調音量和切換裝置"></p>
 
-**超迷你模式**　按左側 ☰，在左欄挑歌單、右欄點歌。播放後面板自動收起。[查看選歌畫面](docs/guide.md#播放與外觀)
+**超迷你模式**　按左側 ☰，在左欄挑歌單、右欄點歌。播放後面板自動收起。狀態訊息會顯示在 Lilt 旁的 ⓘ，移上滑鼠即可閱讀。[查看選歌畫面](docs/guide.md#播放與外觀)
 
-Click the window icon beside **設定** to cycle through Full, Mini and the compact bar. Right-click it to jump to any view. In the bar, open **☰**, choose a playlist on the left and click a track on the right.
+Click the window icon beside **設定** to cycle through Full, Mini and the compact bar. Right-click it to jump to any view. In the bar, open **☰**, choose a playlist on the left and click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar.
 
 首次配對後，關掉 Spotify 電腦版也能用 Lilt 播放。想換到手機聽，從右下角的 Spotify Connect 選擇裝置即可。
 

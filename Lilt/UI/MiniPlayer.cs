@@ -206,16 +206,12 @@ public partial class MainWindow
         UpdateNotice();
     }
 
-    void UpdateNotice()
+    internal void UpdateNotice()
     {
         bool show=Notice.Text.Length!=0;
-        Notice.Visibility=show ? Visibility.Visible : Visibility.Collapsed;
-        if (!tiny) return;
-        // Keep controls reachable even when a long device or pairing warning wraps.
-        Notice.Measure(new Size(438,double.PositiveInfinity));
-        double previous=MinHeight;
-        MinHeight=138+(show ? Math.Ceiling(Notice.DesiredSize.Height) : 0);
-        if (Math.Abs(Height-previous)<1) Height=MinHeight;
+        // Status changes must never resize the strip or move its transport controls.
+        Notice.Visibility=show && !tiny ? Visibility.Visible : Visibility.Collapsed;
+        TinyNotice.Visibility=show && tiny ? Visibility.Visible : Visibility.Collapsed;
     }
 
     void MiniSongClick(object sender,MouseButtonEventArgs e)

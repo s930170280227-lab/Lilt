@@ -1,4 +1,4 @@
-# Lilt 1.8.0 使用說明
+# Lilt 1.8.1 使用說明
 
 [首次登入](#首次登入) · [播放與外觀](#播放與外觀) · [常見問題](#常見問題) · [資料與解除連結](#資料與解除連結) · [English](#english)
 
@@ -109,6 +109,10 @@ http://127.0.0.1:43829/callback
 2. 在左欄選「已按讚的歌曲」或你的歌單。右欄可以用滾輪往下找，停在歌名上可查看全名。音波代表正在播放，滑鼠移到其他可播放歌曲時會看到 ▶。
 3. 點一下右欄的歌曲開始播放，面板會自動收起。只想瀏覽時，按 Esc 或點面板外即可關閉。
 
+**查看狀態訊息**　播放、連線或更新有提示時，標題列的 Lilt 旁會出現 ⓘ。將滑鼠移到圖示上即可閱讀完整訊息。訊息出現或消失時，播放列和已展開的歌單都會留在原位。
+
+<p align="center"><img src="images/TinyNotice.png" width="488" alt="深色超迷你模式，Lilt 旁出現資訊圖示，播放列維持原位"></p>
+
 ### 播放和排序
 
 - **播放**　一般模式雙擊歌曲。迷你模式預設顯示五首，按 ☰ 換歌單。兩種小視窗都能單擊歌曲播放，也可以選取後按 Enter。底部可切換順序、歌單循環和隨機播放。
@@ -153,7 +157,7 @@ Click the small window icon beside **設定** to cycle through **一般模式** 
 
 - **Full** — Double-click a track, or select one and press Enter.
 - **Mini** — Scroll the five-track list and click once to play. Use ☰ to change playlists.
-- **Compact bar** — Open ☰, choose a playlist on the left, then click a track on the right. The panel closes when you choose a playable track. Press Esc or click outside to dismiss it without playing. Use ⇅ above the right column to sort songs. All three views share sorting and appearance settings.
+- **Compact bar** — Open ☰, choose a playlist on the left, then click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar. The panel closes when you choose a playable track. Press Esc or click outside to dismiss it without playing. Use ⇅ above the right column to sort songs. Hover over ⓘ beside Lilt to read a status message. The controls stay in place even when a message spans several lines. All three views share sorting and appearance settings.
 
 **Dashboard screenshots** · [Create app](images/SpotifyCreateApp.png) → [Open Settings](images/SpotifyAppHome.png) → [Copy Client ID](images/SpotifyAppSettings.png). Spotify’s screenshots show sample values. Use the Lilt redirect URI above and your own Client ID.
 

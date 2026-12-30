@@ -20,6 +20,21 @@
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
     <Path Stroke="{DynamicResource Teal}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2 10 V16 M8 3 V22 M14 7 V18 M20 1 V14" VerticalAlignment="Center" Margin="2,0,11,0"/>
     <TextBlock Text="Lilt" FontWeight="SemiBold" FontSize="21"/>
+    <Border x:Name="TinyNotice" Width="28" Height="28" Margin="8,0,0,0" CornerRadius="14"
+            Visibility="Collapsed" Background="{DynamicResource Mint}" Cursor="Help" Focusable="True"
+            shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTipService.InitialShowDelay="150"
+            ToolTipService.ShowDuration="30000" ToolTipService.ShowsToolTipOnKeyboardFocus="True"
+            AutomationProperties.Name="{Binding Text,ElementName=Notice}" AutomationProperties.LiveSetting="Polite"
+            Tag="{Binding Text,ElementName=Notice}">
+     <Border.ToolTip>
+      <ToolTip MaxWidth="360">
+       <TextBlock Text="{Binding PlacementTarget.Tag,RelativeSource={RelativeSource AncestorType=ToolTip}}"
+                  TextWrapping="Wrap" TextTrimming="None"/>
+      </ToolTip>
+     </Border.ToolTip>
+     <TextBlock FontFamily="{StaticResource Icons}" Text="&#xE946;" FontSize="16"
+                HorizontalAlignment="Center" Foreground="{DynamicResource Dark}"/>
+    </Border>
    </StackPanel>
    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
     <TextBlock x:Name="Account" Style="{StaticResource Muted}" MaxWidth="180" Margin="0,0,15,0"/>
