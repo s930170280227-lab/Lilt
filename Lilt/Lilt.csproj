@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableSingleFileAnalyzer>false</EnableSingleFileAnalyzer>
+    <SelfContained>false</SelfContained>
+    <Version>1.7.2</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>UI/Lilt.ico</ApplicationIcon>
+    <CopyOutputSymbolsToPublishDirectory>false</CopyOutputSymbolsToPublishDirectory>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="UI/Spotify_Full_Logo_RGB_Black.png"/>
+    <Resource Include="UI/Spotify_Full_Logo_RGB_White.png"/>
+    <InternalsVisibleTo Include="Tests"/>
+    <Using Include="System.IO"/>
+    <Using Include="System.Net.Http"/>
+  </ItemGroup>
+</Project>

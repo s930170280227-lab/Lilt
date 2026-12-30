@@ -1,0 +1,16 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+.env
+*.dpapi
+settings.json
+Soloist/
+Builds/
+*.exe
+*.zip
+*.pdb
+/*.txt
+/*.png
+/*.gif

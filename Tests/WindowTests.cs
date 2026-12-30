@@ -1,0 +1,389 @@
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Automation.Peers;
+using System.Windows.Automation.Provider;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Threading;
+using Lilt;
+
+static partial class Program
+{
+    [DllImport("user32.dll")]
+    static extern IntPtr WindowFromPoint(System.Drawing.Point pt);
+    [DllImport("user32.dll")]
+    static extern IntPtr SendMessageW(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
+    static void WindowTests(LocalStore store)
+    {
+        var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
+        Check(new Settings() is {SongOrder:"Added",SongDescending:true},"New installations start newest first");
+        store.Save(new Settings { AutoUpdate=false, Width=910, Height=620, Device="Lilt · Test",
+            SongOrder="Original",SongDescending=false });
+        var back=new Window { Title="Lilt test surface",Width=910,Height=620,WindowStyle=WindowStyle.None,
+            WindowStartupLocation=WindowStartupLocation.CenterScreen, Background=Brushes.DarkSlateBlue,
+            ShowActivated=false,ShowInTaskbar=false,Topmost=true };
+        var front=new MainWindow(store) { ShowActivated=false,ShowInTaskbar=false,Topmost=true };
+        void Flush()
+        {
+            front.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+            Thread.Sleep(130);
+            front.Dispatcher.Invoke(()=>{},DispatcherPriority.ApplicationIdle);
+        }
+        static System.Drawing.Point Screen(Visual v,double x,double y)
+        {
+            Point p=v.PointToScreen(new Point(x,y));
+            return new((int)Math.Round(p.X),(int)Math.Round(p.Y));
+        }
+        try
+        {
+            back.Show();
+            Flush();
+            var lower=new WindowInteropHelper(back).Handle;
+            var probe=Screen(back,28,97);
+            Check(WindowFromPoint(probe)==lower,"Reference point belongs to lower test window");
+            front.Show();
+            Flush();
+            var hwnd=new WindowInteropHelper(front).Handle;
+            Check(front.Glass.Value==0 && front.GlassLabel.Text=="0%","Default is opaque on real window startup");
+            front.Glass.Value=front.Glass.Maximum;
+            Flush();
+            Check(front.Glass.Value==100 && front.GlassLabel.Text=="100%","Test maximum at 100%");
+            Check(WindowFromPoint(probe)==hwnd,"Same point now belongs to Lilt at maximum transparency");
+            void CheckSurface(string name)
+            {
+                int count=0;
+                for (double y=10;y<front.ActualHeight-9;y+=26)
+                    for (double x=10;x<front.ActualWidth-9;x+=26)
+                    {
+                        if (WindowFromPoint(Screen(front,x,y))!=hwnd)
+                            throw new Exception($"Mouse would miss Lilt at {x},{y} in {name}");
+                        count++;
+                    }
+                Check(count>0,$"{name}: all {count} native hit tests stay in Lilt");
+            }
+            void VerifyButton(Button b)
+            {
+                var pt=Screen(b,b.ActualWidth/2,b.ActualHeight/2);
+                var pointParam=(IntPtr)((pt.X & 0xffff) | (pt.Y << 16));
+                var hit=SendMessageW(hwnd,0x0084,IntPtr.Zero,pointParam); // WM_NCHITTEST
+                Check(b.IsVisible && b.IsEnabled && WindowFromPoint(pt)==hwnd && hit==(IntPtr)1,
+                    b.Name+" receives client input instead of title drag or pass-through");
+            }
+            void Press(Button b)
+            {
+                VerifyButton(b);
+                var peer=new ButtonAutomationPeer(b);
+                ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
+                Flush();
+            }
+            CheckSurface("Setup");
+            Check(front.CanvasRoot.Clip is RectangleGeometry { RadiusX:12,RadiusY:12 } && front.FindName("Rim")==null,
+                "12 DIP input clip without a painted rim");
+            Check(WindowFromPoint(Screen(front,0,0))==lower,"Clear corner outside rounded outline");
+            int Zone(double x,double y)
+            {
+                var p=Screen(front,x,y);
+                return (int)SendMessageW(hwnd,0x84,0,(IntPtr)((p.X & 0xffff)|(p.Y<<16)));
+            }
+            var width=front.ActualWidth;
+            var height=front.ActualHeight;
+            Check(Zone(width/2,25)==2,"Caption drag and double-click zone");
+            Check(Zone(2,90)==10 && Zone(width-3,90)==11 && Zone(70,2)==12 && Zone(70,height-3)==15,
+                "Four resize edges");
+            Check(Zone(5,5)==13 && Zone(width-5,5)==14 && Zone(5,height-5)==16 && Zone(width-5,height-5)==17,
+                "Four rounded resize corners");
+            Press(front.Gear);
+            Check(front.Appearance.IsVisible,"Settings open");
+            Check(front.ColorPreview.IsVisible && !front.Hex.IsVisible,"Background color code is hidden by default");
+            Press(front.ColorPreview);
+            Check(front.Hex.IsVisible && !front.ColorPreview.IsVisible,"Edit code on demand");
+            front.Hex.Text="a1b2c3";
+            Check(((SolidColorBrush)front.ColorSample.Background).Color.ToString()=="#FFA1B2C3",
+                "Custom RGB edit updates preview");
+            Press(front.Gear);
+            Press(front.Gear);
+            Check(!front.Hex.IsVisible && front.Hex.Text=="#A1B2C3" && front.ColorPreview.IsVisible,
+                "Reopening hides the editor and keeps the custom color");
+            Press(front.ResetLook);
+            front.Glass.Value=100;
+            MeasureTheme(front);
+            void Toggle()
+            {
+                front.Night.IsChecked=!front.Night.IsChecked;
+                front.Night.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            }
+            Check(front.Orbit.Phase==0,"Light theme switch returned to sun");
+            Toggle();
+            Pump(145);
+            double partial=front.Orbit.Phase;
+            Console.WriteLine($"Mid-animation phase {partial:F3}, system motion {SystemParameters.ClientAreaAnimation}");
+            if (SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast)
+                Check(partial>0 && partial<1,"Sun to moon animation advances");
+            Toggle();
+            Check(Math.Abs(front.Orbit.Phase-partial)<.05,"Reverse from current position");
+            Pump(510);
+            Check(front.Orbit.Phase==0 && front.Hex.Text=="#EFFAF9","Latest theme wins after reversal");
+            Toggle();
+            Toggle();
+            Toggle();
+            Pump(520);
+            Check(front.Orbit.Phase==1 && front.Hex.Text=="#0C1925","Rapid toggles reach moon");
+            Toggle();
+            Pump(510);
+            Press(front.Gear);
+            Check(!front.Appearance.IsVisible,"Settings close");
+            front.ShowPlayer();
+            front.Night.IsChecked=true;
+            front.Night.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Flush();
+            CheckSurface("Dark player");
+            Check(front.TitleTint.CornerRadius==new CornerRadius(8) && front.TitleTint.BorderThickness==default &&
+                  front.Player.Margin.Top==10 && WindowFromPoint(Screen(front,450,55))==hwnd,
+                  "Rounded title, borderless six-DIP gap keeps input");
+            VerifyButton(front.Play);
+            front.Apply(new(new Device("d","Lilt · Test",true,false,37,true),null,false,0,false,"off",default));
+            Press(front.Mute);
+            Check(front.Loudness.Text=="0%","Speaker button mutes");
+            Press(front.Mute);
+            Check(front.Loudness.Text=="37%","Speaker button restores previous level");
+            CheckTransport(front);
+            Press(front.Gear);
+            Check(front.FindName("ReleasePlayer")==null && front.AccountBar.IsVisible,"Only account settings remain in player settings");
+            Press(front.Gear);
+            VerifyButton(front.Devices);
+            var phone=new Device("p","我的手機",true,false,0,false,"Smartphone");
+            var local=new Device("d","Lilt · Test",false,false,37,true,"Speaker");
+            front.Apply(new(phone,null,false,0,false,"off",default));
+            Flush();
+            VerifyButton(front.ReturnLocal);
+            var picker=front.DeviceMenu();
+            front.PopulateDevices(picker,[local,phone,new("x","客廳喇叭",false,true,0,false,"Speaker")]);
+            picker.IsOpen=true;
+            Pump(300);
+            Check(picker.Items is [MenuItem {IsEnabled:true, IsChecked:false},Separator,MenuItem {IsChecked:true},MenuItem {IsEnabled:false}],
+                "Local shortcut, active phone and disabled restricted speaker");
+            SaveControl(picker,"Devices",(Brush)front.FindResource("PopupSurface"),1);
+            picker.IsOpen=false;
+            Flush();
+            front.Apply(new(local with {Active=true},null,false,0,false,"off",default));
+            Press(front.SortTracks);
+            var trackMenu=front.SortTracks.ContextMenu!;
+            Check(trackMenu.IsOpen && trackMenu.Items.Count==5 && trackMenu.Items.OfType<MenuItem>().Select(item=>item.Header)
+                .SequenceEqual(new[]{"標題","藝人","專輯","新增日期 ↓","時長"}),"Desktop has five options and migrates legacy order to newest first");
+            ((MenuItem)trackMenu.Items[3]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            trackMenu.IsOpen=false;
+            Check(front.SortLabel.Text=="新增日期 ↑","Date order switches to oldest first");
+            Flush();
+            Press(front.SortTracks);
+            trackMenu=front.SortTracks.ContextMenu!;
+            CheckSortMenu(trackMenu,"SortDark");
+            trackMenu.IsOpen=false;
+            Flush();
+            Toggle();
+            Pump(500);
+            Press(front.SortLibrary);
+            var listMenu=front.SortLibrary.ContextMenu!;
+            Check(listMenu.IsOpen && listMenu.Items.Count==6,"Playlist sort menu");
+            CheckSortMenu(listMenu,"SortLight");
+            ((MenuItem)listMenu.Items[1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            listMenu.IsOpen=false;
+            Toggle();
+            Flush();
+            Check(WindowFromPoint(Screen(front.Seek,front.Seek.ActualWidth/2,10))==hwnd &&
+                WindowFromPoint(Screen(front.Volume,front.Volume.ActualWidth/2,10))==hwnd,"Seek and volume keep native input");
+            front.Width=945;
+            front.Height=650;
+            Flush();
+            front.Account.Text="Lin";
+            front.Library.ItemsSource=new[]{Playlist.Liked(),new Playlist("a","午後的唱片行",8),
+                new Playlist("b","城市散步",20),new Playlist("c","專注時刻",12),new Playlist("d","日落之前",9)};
+            front.Library.SelectedIndex=1;
+            var tracks=new[]{"微光之間","藍色公路","Summer Letters","春日的咖啡館","到海邊去","夜色裡的風","北方車站","測試較長的歌曲名稱是否會擠壓到其他欄位"}
+                .Select((s,i)=>new Song(i,"id"+i,s,new[]{"林沐","季晴","Dayline","葉星宇"}[i%4],"",221000-i*1000,"",true,false,"track")
+                    {AddedAt=DateTimeOffset.UnixEpoch.AddDays(i)}).ToList();
+            front.Display(tracks);
+            var current=new PlaybackState(local with {Active=true,Volume=58},tracks[1],true,65000,false,"off",default);
+            front.Apply(current);
+            front.Glass.Value=0;
+            Pump(450);
+            System.Drawing.Point Corner()=>Screen(front,front.ActualWidth,front.ActualHeight);
+            var fullCorner=Corner();
+            Press(front.MiniSwitch);
+            Check(Corner()==fullCorner,$"Shrink keeps bottom right {fullCorner}, actual {Corner()}");
+            // WPF rounds a window to whole device pixels at fractional display scales.
+            bool MatchesSize(double width,double height)
+            {
+                var dpi=VisualTreeHelper.GetDpi(front);
+                return Math.Abs(front.ActualWidth-width)*dpi.DpiScaleX<=0.501 &&
+                    Math.Abs(front.ActualHeight-height)*dpi.DpiScaleY<=0.501;
+            }
+            Check(MatchesSize(430,367) && front.Songs.Items.Count==8 && !front.Seek.IsVisible &&
+                !front.Art.IsVisible && front.MiniLibrary.IsVisible && !front.Library.IsVisible,
+                $"Mini layout keeps playable list ({front.ActualWidth} x {front.ActualHeight} at {VisualTreeHelper.GetDpi(front).DpiScaleX})");
+            void CaptureMini(string name)
+            {
+                Pump(200);
+                SaveControl(front.CanvasRoot,name,Brushes.LightGray);
+            }
+            CaptureMini("MiniDark");
+            Press(front.MiniSortTracks);
+            var miniOrder=front.MiniSortTracks.ContextMenu!;
+            Check(miniOrder.Items.Count==5 && miniOrder.PlacementTarget==front.MiniSortTracks &&
+                miniOrder.Items.OfType<MenuItem>().Select(item=>item.Header).SequenceEqual(new[]{"標題","藝人","專輯","新增日期 ↑","時長"}),
+                "Mini has the same five options and retains direction");
+            CheckSortMenu(miniOrder,"MiniTrackOrder");
+            void SelectOrder(ContextMenu menu,int index)
+            {
+                ((MenuItem)menu.Items[index]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                menu.IsOpen=false;
+                Flush();
+            }
+            SelectOrder(miniOrder,4);
+            Check(front.Songs.Items[0] is Song {Index:7} && front.SortLabel.Text=="時長 ↑" &&
+                (string)front.MiniSortTracks.ToolTip=="歌曲排序 · 時長 ↑" && front.Songs.Tag as string=="id1",
+                "Mini duration sort changes list and regular label without changing playback");
+            Press(front.MiniSwitch);
+            Check(Corner()==fullCorner && front.SortTracks.IsVisible && !front.MiniSortTracks.IsVisible &&
+                front.Songs.Items[0] is Song {Index:7},"Expand keeps bottom right and mini sort");
+            Press(front.SortTracks);
+            SelectOrder(front.SortTracks.ContextMenu!,4);
+            Press(front.MiniSwitch);
+            Check(Corner()==fullCorner && front.Songs.Items[0] is Song {Index:0} &&
+                (string)front.MiniSortTracks.ToolTip=="歌曲排序 · 時長 ↓","Full sort direction is shared with mini");
+            Press(front.MiniSortTracks);
+            miniOrder=front.MiniSortTracks.ContextMenu!;
+            Check(miniOrder.Items[4] is MenuItem { IsChecked:true,Header:"時長 ↓" },
+                "Shared sort field and direction are checked");
+            SelectOrder(miniOrder,3);
+            Check(front.SortLabel.Text=="新增日期 ↓" && front.Songs.Items[0] is Song {Index:7},"Selecting date starts newest first");
+            Press(front.MiniSortTracks);
+            SelectOrder(front.MiniSortTracks.ContextMenu!,3);
+            Check(front.SortLabel.Text=="新增日期 ↑" && front.Songs.Items.Cast<Song>().SequenceEqual(tracks),
+                "Selecting date again sorts oldest first");
+            front.Left-=12;
+            front.Top-=12;
+            Flush();
+            var movedCorner=Corner();
+            Press(front.MiniSwitch);
+            Check(movedCorner!=fullCorner && Corner()==movedCorner,$"Expand after moving mini keeps new corner {movedCorner}, actual {Corner()}");
+            Press(front.MiniSwitch);
+            Check(Corner()==movedCorner,"Repeated toggle does not drift");
+            var fifth=(ListBoxItem)front.Songs.ItemContainerGenerator.ContainerFromIndex(4);
+            Check(fifth.TranslatePoint(new Point(0,fifth.ActualHeight),front.Songs).Y<=front.Songs.ActualHeight+1 &&
+                front.Songs.ActualHeight<6*(fifth.ActualHeight+2),"Mini viewport fits five tracks");
+            Check(((Grid)front.Next.Template.FindName("KeyFaceArea",front.Next)).ActualWidth==22 &&
+                front.Play.ActualWidth==44 && front.Next.ActualWidth==36,"Half-size key faces with full hit area");
+            static void ClickRow(ListBox list,int index)
+            {
+                var item=(ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(index);
+                item.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Left) {
+                    RoutedEvent=Mouse.PreviewMouseDownEvent });
+            }
+            void Escape()=>front.RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(front)!,0,Key.Escape)
+                {RoutedEvent=Keyboard.PreviewKeyDownEvent});
+            ClickRow(front.Songs,2);
+            Check(front.Songs.Tag as string=="id2","One click on mini track invokes playback preview");
+            front.Apply(current);
+            Press(front.MiniLibrary);
+            Check(front.MiniLists.Items.Count==5 && front.MiniLists.SelectedIndex==1,"Hamburger menu follows current playlist");
+            CaptureMini("MiniLibrary");
+            ClickRow(front.MiniLists,2);
+            Check(!front.MiniOverlay.IsVisible && front.Library.SelectedIndex==2,"Mini playlist selection updates full library and dismisses panel");
+            front.Library.SelectedIndex=1;
+            front.Display(tracks);
+            Press(front.MiniLibrary);
+            Press(front.MiniVolume);
+            Check(front.Volume.IsVisible && !front.MiniLists.IsVisible,"Switch to volume panel");
+            CaptureMini("MiniVolume");
+            Press(front.Mute);
+            Check(front.Volume.Value==0,"Mini mute uses same slider");
+            Press(front.Mute);
+            Press(front.MiniVolume);
+            var miniMenu=front.DeviceMenu();
+            front.PopulateDevices(miniMenu,[current.Device,phone with {Active=false}]);
+            miniMenu.IsOpen=true;
+            Pump(200);
+            Check(miniMenu.IsVisible && miniMenu.PlacementTarget==front.MiniDevices,"Mini Connect picker uses visible anchor");
+            SaveControl(miniMenu,"MiniDevices",(Brush)front.FindResource("PopupSurface"),1);
+            miniMenu.IsOpen=false;
+            Flush();
+            Press(front.Gear);
+            Check(front.SideSettings.IsOpen && front.AppearanceCard.IsVisible,"Mini settings open in a separate popup");
+            Check(front.SideHost.ActualWidth>=326 && front.AppearanceCard.TranslatePoint(default,front.SideHost).X>=11,
+                "Side settings have room for the full color panel and shadow");
+            Toggle();
+            Pump(500);
+            front.ResetLook.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            front.Apply(current with {Shuffle=true});
+            CaptureMini("MiniLight");
+            ((Button)front.Swatches.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            front.Glass.Value=35;
+            CaptureMini("MiniBlue");
+            SaveControl(front.SideHost,"MiniSettings",Brushes.LightGray);
+            front.AccountBar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Flush();
+            Check(front.Back.IsVisible && front.Connect.IsVisible && !front.SideSettings.IsOpen,"Account page has a no-restart exit");
+            SaveControl(front.CanvasRoot,"AccountBack",Brushes.LightGray,1);
+            Press(front.Back);
+            Check(front.MiniLibrary.IsVisible && front.Songs.Items.Count==8 && front.Songs.Tag as string=="id1","Return to mini without restarting");
+            Press(front.Gear);
+            front.AccountBar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Flush();
+            front.Client.Text="discard";
+            Escape();
+            Flush();
+            Check(front.MiniLibrary.IsVisible && front.Client.Text=="" && front.Songs.Tag as string=="id1","Escape discards unsubmitted credentials without restarting");
+            Press(front.MiniSwitch);
+            Check(MatchesSize(945,650) && front.Seek.IsVisible && front.Volume.IsVisible &&
+                front.Hex.Text=="#90BCE8" && front.Glass.Value==35 && front.Library.SelectedIndex==1,"Restore size, playlist, color and opacity");
+            ClickRow(front.Songs,3);
+            Check(front.Songs.Tag as string=="id1","Full layout retains double click");
+            Press(front.Gear);
+            Check(front.AppearanceCard.IsVisible && front.Appearance.IsVisible && !front.SideSettings.IsOpen,
+                "Appearance panel returns to regular window");
+            Escape();
+            Flush();
+            Press(front.MiniSwitch);
+            Press(front.MiniSortTracks);
+            SelectOrder(front.MiniSortTracks.ContextMenu!,3);
+            Check(front.Songs.Items[0] is Song {Index:7} && front.SortLabel.Text=="新增日期 ↓","Mini newest first");
+            Press(front.MiniSwitch);
+            Check(front.CanvasRoot.Clip is RectangleGeometry clip && clip.Rect.Size==front.CanvasRoot.RenderSize,
+                "Rounded clip tracks resized bounds");
+            Press(front.MaxButton);
+            Check(front.WindowState==WindowState.Maximized,"Maximize");
+            Press(front.MiniSwitch);
+            Check(front.WindowState==WindowState.Normal && MatchesSize(430,367),"Maximized to mini");
+            Press(front.MiniSwitch);
+            Check(front.WindowState==WindowState.Maximized,"Mini back to maximized");
+            Check(front.CanvasRoot.Clip==null && front.TitleTint.CornerRadius.TopLeft==0,"Square when maximized");
+            Press(front.MaxButton);
+            Check(front.CanvasRoot.Clip is RectangleGeometry { RadiusX:12 },"Round when restored");
+            Check(front.TitleTint.CornerRadius==new CornerRadius(8) && front.TitleTint.Margin.Top==6 &&
+                front.LibraryTint.CornerRadius.TopLeft==8 && front.SongPane.CornerRadius.TopRight==8,
+                "Restore all four title corners and player contour");
+            Check(front.WindowState==WindowState.Normal,"Restore");
+            Press(front.MinButton);
+            Check(front.WindowState==WindowState.Minimized,"Minimize");
+            front.WindowState=WindowState.Normal;
+            Flush();
+            Press(front.CloseButton);
+            Check(!front.IsVisible && WindowFromPoint(probe)==lower,"Close and return hit testing to the lower window");
+            Check(store.Load() is {SongOrder:"Added",SongDescending:true,PlaylistOrder:"Name"},"Sort settings saved");
+            var reopened=new MainWindow(store);
+            reopened.Display(tracks);
+            Check(reopened.SortLabel.Text=="新增日期 ↓" && reopened.Songs.Items[0] is Song {Index:7} &&
+                (string)reopened.MiniSortTracks.ToolTip=="歌曲排序 · 新增日期 ↓","Shared order survives restart independently of playlist sorting");
+            reopened.Close();
+        }
+        finally
+        {
+            if (front.IsVisible) front.Close();
+            back.Close();
+            app.Shutdown();
+        }
+    }
+}

@@ -1,0 +1,23 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <SolidColorBrush x:Key="Teal" Color="#68DED0"/>
+ <SolidColorBrush x:Key="Dark" Color="#86E8DA"/>
+ <SolidColorBrush x:Key="Ink" Color="#F2F8FB"/>
+ <SolidColorBrush x:Key="Secondary" Color="#C4D3DF"/>
+ <SolidColorBrush x:Key="Mint" Color="#204E50"/>
+ <SolidColorBrush x:Key="Line" Color="#304652"/>
+ <SolidColorBrush x:Key="Edge" Color="#41788E9C"/>
+ <SolidColorBrush x:Key="Field" Color="#ED12232F"/>
+ <SolidColorBrush x:Key="FieldBorder" Color="#4E6A77"/>
+ <SolidColorBrush x:Key="Hover" Color="#BC354959"/>
+ <SolidColorBrush x:Key="Selected" Color="#164444"/>
+ <SolidColorBrush x:Key="TrackBase" Color="#526673"/>
+ <SolidColorBrush x:Key="PopupSurface" Color="#1A2B38"/>
+ <SolidColorBrush x:Key="Side" Color="#49287473"/>
+ <SolidColorBrush x:Key="ButtonText" Color="#06282B"/>
+ <SolidColorBrush x:Key="KeyFace" Color="#203442"/>
+ <SolidColorBrush x:Key="KeyEdge" Color="#354C59"/>
+ <SolidColorBrush x:Key="KeyHighlight" Color="#23E3FFFF"/>
+ <SolidColorBrush x:Key="Alert" Color="#FFC29B"/>
+ <SolidColorBrush x:Key="AccentHover" Color="#3368DED0"/>
+ <SolidColorBrush x:Key="Extra" Color="#440B1C27"/>
+</ResourceDictionary>

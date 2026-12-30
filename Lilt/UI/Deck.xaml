@@ -1,0 +1,19 @@
+<Viewbox xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="208" Height="174">
+ <Canvas Width="208" Height="174">
+  <Rectangle Width="206" Height="166" RadiusX="18" RadiusY="18" Canvas.Left="1" Canvas.Top="4" Fill="#F7FEFD" Stroke="#B2E1DC">
+   <Rectangle.Effect><DropShadowEffect BlurRadius="12" Color="#066963" Opacity="0.14" ShadowDepth="5" Direction="270"/></Rectangle.Effect>
+  </Rectangle>
+  <Ellipse Width="136" Height="136" Canvas.Left="15" Canvas.Top="19" Fill="#102B46"/>
+  <Path Stroke="#39576A" StrokeThickness="1" Data="M83 25 A62 62 0 1 0 83.01 25 M83 30 A57 57 0 1 0 83.01 30 M83 35 A52 52 0 1 0 83.01 35 M83 40 A47 47 0 1 0 83.01 40 M83 45 A42 42 0 1 0 83.01 45 M83 50 A37 37 0 1 0 83.01 50"/>
+  <Path Fill="#18DCF6F2" Data="M83 87 L27 47 A68 68 0 0 1 59 23 Z M83 87 L139 127 A68 68 0 0 1 107 151 Z"/>
+  <Ellipse Width="56" Height="56" Canvas.Left="55" Canvas.Top="59" Fill="#087D79"/>
+  <Ellipse Width="44" Height="44" Canvas.Left="61" Canvas.Top="65" Stroke="#6BB7B0"/>
+  <Ellipse Width="9" Height="9" Canvas.Left="78.5" Canvas.Top="82.5" Fill="#EFFAF9"/>
+  <Ellipse Width="28" Height="28" Canvas.Left="159" Canvas.Top="23" Fill="#DCF6F2" Stroke="#B2E1DC"/>
+  <Path Stroke="#C7A66B" StrokeThickness="5" StrokeLineJoin="Round" Data="M173 37 L173 96 L138 127"/>
+  <Path Stroke="#087D79" StrokeThickness="11" Data="M145 121 L130 134"/>
+  <Ellipse Width="14" Height="14" Canvas.Left="166" Canvas.Top="30" Fill="#087D79"/>
+  <Rectangle Width="23" Height="8" Canvas.Left="162" Canvas.Top="141" Fill="#B2E1DC" RadiusX="4" RadiusY="4"/>
+  <Ellipse Width="8" Height="8" Canvas.Left="177" Canvas.Top="141" Fill="#087D79"/>
+ </Canvas>
+</Viewbox>
