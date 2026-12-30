@@ -4,7 +4,7 @@
 
 Keep five tracks within reach in a small Windows player. Click a song to play it, or expand the window to see album names and seek through a track.
 
-**[下載 Windows x64 · Download](https://github.com/s930170280227-lab/Lilt/releases/download/v1.7.2/Lilt-1.7.2-Windows-x64-r4.zip)** · [首次登入圖解](docs/guide.md) · [繁體中文](#繁體中文) · [English](#english) · [版本說明](https://github.com/s930170280227-lab/Lilt/releases/latest)
+**[下載 Windows x64 · Download](https://github.com/s930170280227-lab/Lilt/releases/download/v1.7.2/Lilt-1.7.2-Windows-x64.zip)** · [首次登入圖解](docs/guide.md) · [繁體中文](#繁體中文) · [English](#english) · [版本說明](https://github.com/s930170280227-lab/Lilt/releases/latest)
 
 > 需要 **Spotify Premium**、個人 Client ID 和 Soloist API Key。介面為繁體中文。
 >
