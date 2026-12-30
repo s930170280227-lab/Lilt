@@ -1,12 +1,13 @@
 <h1 align="center"><img src="docs/images/Lilt.png" width="38" height="38" alt=""> Lilt</h1>
 
 <p align="center">
-  <strong>輕量化的 Windows Spotify 播放器，讓你在桌面一角就能換歌。</strong><br>
-  A lightweight Spotify player for Windows with a five-track mini view.
+  <strong>在 Windows 桌面聽 Spotify，從完整歌單縮成一條播放列。</strong><br>
+  A lightweight Spotify player for Windows. Browse your library, keep five songs in view, or use a single playback bar.
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.7.2/Lilt-1.7.2-Windows-x64.zip">下載 Windows x64 · Download v1.7.2</a></strong>
+  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.0/Lilt-1.8.0-Windows-x64.zip">下載 Windows x64 · Download v1.8.0</a></strong>
+  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.0/Lilt-1.8.0-Windows-x64.zip.sha256">SHA-256</a>
   · <a href="docs/guide.md">首次登入圖解</a>
   · <a href="docs/guide.md#english">English guide</a>
   · <a href="docs/security.md">驗證下載檔 · Verify</a>
@@ -16,11 +17,19 @@
 | :---: | :---: |
 | <img src="docs/images/Player.png" width="560" alt="一般模式，左側選歌單，底部可拖曳播放進度或切換裝置"> | <img src="docs/images/MiniDark.png" width="285" alt="迷你模式，顯示五首歌的歌名、歌手與播放控制"> |
 
-展開視窗瀏覽歌單，縮小後一次看五首歌。滑動滾輪往下找，點一下就能播放。兩種模式共用排序、配色和透明度。
+### 一顆按鈕，三種視窗 · Three views, one button
+
+按「設定」左邊的小視窗圖示，依序切換 **一般 → 迷你 → 超迷你 → 一般**。也可以在同一顆按鈕上按右鍵，直接選擇模式。切換時保留目前的播放、排序和配色。
+
+<p align="center"><img src="docs/images/TinyLight.png" width="488" alt="超迷你模式，左側顯示藍色公路和歌手季晴，右側可調音量和切換裝置"></p>
+
+**超迷你模式**　按左側 ☰，在左欄挑歌單、右欄點歌。播放後面板自動收起。[查看選歌畫面](docs/guide.md#播放與外觀)
+
+Click the window icon beside **設定** to cycle through Full, Mini and the compact bar. Right-click it to jump to any view. In the bar, open **☰**, choose a playlist on the left and click a track on the right.
 
 首次配對後，關掉 Spotify 電腦版也能用 Lilt 播放。想換到手機聽，從右下角的 Spotify Connect 選擇裝置即可。
 
-**記憶體用量**　一次 Windows 11 測量中，Lilt 含 Soloist 的 RAM 中位數為 **180 MiB**，Spotify 電腦版為 **573 MiB**，相差約 69%。兩邊播放狀態未統一。[查看測量方式與數據](docs/memory.md)
+**記憶體用量**　在 1.7.2 的 Windows 11 測量中，Lilt 含 Soloist 的 RAM 中位數為 **180 MiB**，Spotify 電腦版為 **573 MiB**，相差約 69%。兩邊播放狀態未統一。[查看測量方式與數據](docs/memory.md)
 
 ## 開始使用 · Quick start
 

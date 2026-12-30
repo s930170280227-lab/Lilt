@@ -17,7 +17,7 @@ dotnet run --project Tests -c Release --no-build -- --window
 
 The output is a framework-dependent single file in `publish/Lilt.exe`. The tests above use sample data. The window suite opens test windows and captures screenshots. The optional `--device-check` diagnostic uses your signed-in Spotify account and is separate from these tests.
 
-- `Lilt/UI`　一般與迷你視窗、佈景、控制列及狀態同步
+- `Lilt/UI`　一般、迷你與超迷你視窗、佈景、控制列及狀態同步
 - `Lilt/Security`　OAuth PKCE、本機回呼、DPAPI 與設定檔
 - `Lilt/Spotify`　Web API 與資料模型
 - `Lilt/Playback`　Soloist 下載、數位簽章驗證及本機通訊

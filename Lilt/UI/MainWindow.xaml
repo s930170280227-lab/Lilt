@@ -24,10 +24,11 @@
    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
     <TextBlock x:Name="Account" Style="{StaticResource Muted}" MaxWidth="180" Margin="0,0,15,0"/>
     <Button x:Name="MiniSwitch" Visibility="Collapsed" Width="34" Height="32" Padding="0" Margin="0,0,4,0"
-            ToolTip="切換到迷你模式" AutomationProperties.Name="切換到迷你模式" Click="ToggleMini">
+            ToolTip="切換到迷你模式 · 右鍵選擇模式" AutomationProperties.Name="切換到迷你模式" Click="ToggleMini"
+            MouseRightButtonUp="ChooseView" PreviewKeyDown="ViewShortcut">
      <Grid Width="18" Height="15">
       <Border BorderThickness="1.4" BorderBrush="{DynamicResource Dark}" CornerRadius="2.5"/>
-      <Border Background="{DynamicResource Dark}" Width="8.5" Height="6" CornerRadius="1"
+      <Border x:Name="ModeIndicator" Background="{DynamicResource Dark}" Width="8.5" Height="6" CornerRadius="1"
               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3"/>
      </Grid>
     </Button>
@@ -113,7 +114,7 @@
         <Grid Height="42">
          <Grid.Style><Style TargetType="Grid"><Style.Triggers><DataTrigger Binding="{Binding Playable}" Value="False"><Setter Property="Opacity" Value=".54"/></DataTrigger></Style.Triggers></Style></Grid.Style>
          <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="59"/><ColumnDefinition Width="36"/></Grid.ColumnDefinitions>
-         <Path Margin="0,0,9,0" HorizontalAlignment="Right" VerticalAlignment="Center"
+         <Path x:Name="PlayingSignal" Margin="0,0,9,0" HorizontalAlignment="Right" VerticalAlignment="Center"
                Stroke="{DynamicResource RowAccent}" StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                Data="M1,5 V10 M5,1 V13 M9,3 V11">
           <Path.Visibility>
@@ -124,13 +125,16 @@
          </Path>
          <TextBlock Text="{Binding Number}" Style="{StaticResource Muted}"/>
          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-          <DockPanel><TextBlock Text="{Binding Badge}" FontSize="12"/><TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontWeight="SemiBold"/></DockPanel>
-          <TextBlock Text="{Binding Artist}" Style="{StaticResource Muted}" Margin="0,3,0,0"/>
+          <DockPanel><TextBlock Text="{Binding Badge}" FontSize="12"/><TextBlock x:Name="SongTitle" Text="{Binding Name}" ToolTip="{Binding Name}" FontWeight="SemiBold"/></DockPanel>
+          <TextBlock Text="{Binding Artist}" ToolTip="{Binding Artist}" Style="{StaticResource Muted}" Margin="0,3,0,0"/>
          </StackPanel>
          <TextBlock Grid.Column="2" Text="{Binding Album}" Margin="0,0,12,0" ToolTip="{Binding Album}" Style="{StaticResource Muted}"/>
          <TextBlock Grid.Column="3" HorizontalAlignment="Right" Text="{Binding Time}" Style="{StaticResource Muted}"/>
          <Button Grid.Column="4" Style="{StaticResource Link}" Tag="{Binding Link}" Click="OpenLink" Content="↗" ToolTip="在 Spotify 開啟"/>
         </Grid>
+        <DataTemplate.Triggers>
+         <Trigger SourceName="PlayingSignal" Property="Visibility" Value="Visible"><Setter TargetName="SongTitle" Property="Foreground" Value="{DynamicResource RowAccent}"/></Trigger>
+        </DataTemplate.Triggers>
        </DataTemplate></ListBox.ItemTemplate>
       </ListBox>
       <StackPanel Grid.Row="2" VerticalAlignment="Center">
@@ -144,7 +148,7 @@
     <DockPanel>
     <TextBlock x:Name="Notice" DockPanel.Dock="Top" Margin="3,0,3,7" FontSize="13" Foreground="{DynamicResource Dark}" TextWrapping="Wrap" Visibility="Collapsed"/>
     <Grid>
-     <Grid.ColumnDefinitions><ColumnDefinition Width="1*"/><ColumnDefinition x:Name="TransportWidth" Width="1.5*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+     <Grid.ColumnDefinitions><ColumnDefinition x:Name="NowWidth" Width="1*"/><ColumnDefinition x:Name="TransportWidth" Width="1.5*"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
      <Border x:Name="Now" Padding="3" VerticalAlignment="Center" Background="Transparent">
       <DockPanel>
        <Grid Width="62" Height="62" Margin="0,0,13,0">
@@ -152,8 +156,8 @@
         <Image x:Name="Art" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
        </Grid>
        <StackPanel VerticalAlignment="Center" Margin="0,0,6,0">
-        <TextBlock x:Name="TrackName" FontWeight="SemiBold" Text="尚未播放"/>
-        <TextBlock x:Name="Singer" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
+        <TextBlock ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" x:Name="TrackName" FontWeight="SemiBold" Text="尚未播放"/>
+        <TextBlock ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" x:Name="Singer" Style="{StaticResource Muted}" Margin="0,4,0,0"/>
        </StackPanel>
       </DockPanel>
      </Border>
@@ -206,6 +210,10 @@
               ToolTip="我的歌單" AutomationProperties.Name="我的歌單" Click="ToggleMiniPanel">
        <Path Stroke="{DynamicResource Teal}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1 2 H18 M1 8 H18 M1 14 H18"/>
       </Button>
+      <StackPanel x:Name="TinyNow" Width="104" VerticalAlignment="Center" Visibility="Collapsed">
+       <TextBlock Text="{Binding Text,ElementName=TrackName}" ToolTip="{Binding Text,ElementName=TrackName}" FontWeight="SemiBold" FontSize="15"/>
+       <TextBlock Text="{Binding Text,ElementName=Singer}" ToolTip="{Binding Text,ElementName=Singer}" Margin="0,2,0,0" Style="{StaticResource Muted}"/>
+      </StackPanel>
       <Button x:Name="MiniSortTracks" Style="{StaticResource Icon}" Content="&#xE8CB;" FontSize="18" Click="OpenSort"
               ToolTip="{Binding ToolTip,ElementName=SortTracks}" AutomationProperties.Name="歌曲排序"/>
      </StackPanel>
@@ -220,8 +228,10 @@
     </DockPanel>
    </Border>
    <Grid x:Name="MiniOverlay" Margin="0,-6,0,-6" Visibility="Collapsed" Background="Transparent" MouseLeftButtonDown="DismissMiniPanel">
-    <Border x:Name="ListFlyout" Style="{StaticResource MiniPanel}" Width="228" Height="225" HorizontalAlignment="Left" Padding="8,4,8,6">
-     <DockPanel>
+    <Border x:Name="ListFlyout" Style="{StaticResource MiniPanel}" Width="228" Height="225" HorizontalAlignment="Left" Padding="8,4,8,3">
+     <Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+      <DockPanel>
       <DockPanel DockPanel.Dock="Top" Margin="9,0,0,3">
        <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" ToolTip="重新整理歌單" Content="&#xE72C;" Click="Refresh"/>
        <Button x:Name="MiniSort" DockPanel.Dock="Right" Style="{StaticResource Icon}" ToolTip="{Binding ToolTip,ElementName=SortLibrary}" Content="&#xE8CB;" Click="OpenSort"/>
@@ -230,14 +240,42 @@
       <ListBox x:Name="MiniLists" ItemsSource="{Binding ItemsSource,ElementName=Library}" AutomationProperties.Name="我的歌單"
                PreviewMouseDown="MiniListClick" KeyDown="MiniListKey">
        <ListBox.ItemTemplate><DataTemplate>
-        <DockPanel Height="22">
+        <DockPanel>
+         <DockPanel.Style><Style TargetType="DockPanel">
+          <Setter Property="Height" Value="22"/>
+          <Style.Triggers><DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBox}}" Value="Strip">
+           <Setter Property="Height" Value="28"/>
+          </DataTrigger></Style.Triggers>
+         </Style></DockPanel.Style>
          <Path Style="{StaticResource PlaylistIcon}" Margin="0,0,10,0"/>
          <TextBlock Text="{Binding Description}" DockPanel.Dock="Right" FontSize="12" Foreground="{DynamicResource Secondary}" Margin="5,0,0,0"/>
          <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}"/>
         </DockPanel>
        </DataTemplate></ListBox.ItemTemplate>
       </ListBox>
-     </DockPanel>
+      </DockPanel>
+      <Border x:Name="TinyBrowser" Grid.Column="1" Width="259" Visibility="Collapsed" Margin="7,0,0,0" Padding="7,0,0,0"
+              BorderBrush="{DynamicResource Line}" BorderThickness="1,0,0,0">
+       <DockPanel>
+        <DockPanel DockPanel.Dock="Top" Margin="8,0,0,3">
+         <Button x:Name="TinySortTracks" DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE8CB;" Click="OpenSort"
+                 ToolTip="{Binding ToolTip,ElementName=SortTracks}" AutomationProperties.Name="歌曲排序"/>
+         <TextBlock DockPanel.Dock="Right" Text="{Binding Items.Count,ElementName=TinySongs,StringFormat={}{0} 首}" Style="{StaticResource Muted}" Margin="6,0"/>
+         <TextBlock Text="{Binding SelectedItem.Name,ElementName=Library}" ToolTip="{Binding SelectedItem.Name,ElementName=Library}" FontSize="16" FontWeight="SemiBold"/>
+        </DockPanel>
+        <Grid>
+         <ListBox x:Name="TinySongs" ItemsSource="{Binding ItemsSource,ElementName=Songs}" Tag="{Binding Tag,ElementName=Songs}"
+                  ItemTemplate="{StaticResource TinySong}" ItemContainerStyle="{StaticResource MiniSongItem}"
+                  PreviewMouseDown="MiniSongClick" KeyDown="SongKey" AutomationProperties.Name="歌曲，按一下或按 Enter 播放"/>
+         <StackPanel VerticalAlignment="Center" Visibility="{Binding Visibility,ElementName=Empty}">
+          <TextBlock Text="{Binding Text,ElementName=Empty}" TextWrapping="Wrap" TextAlignment="Center" Style="{StaticResource Muted}"/>
+          <Button Content="重新授權" Visibility="{Binding Visibility,ElementName=GrantLibrary}" IsEnabled="{Binding IsEnabled,ElementName=GrantLibrary}"
+                  Style="{StaticResource Link}" Click="GrantLikedAccess" HorizontalAlignment="Center"/>
+         </StackPanel>
+        </Grid>
+       </DockPanel>
+      </Border>
+     </Grid>
     </Border>
     <Border x:Name="VolumeFlyout" Style="{StaticResource MiniPanel}" Width="234" Height="66" HorizontalAlignment="Right" Padding="5,0"/>
    </Grid>
@@ -284,6 +322,10 @@
     </ScrollViewer>
    </Grid>
   </Border>
+  <Popup x:Name="TinyPopup" PlacementTarget="{Binding ElementName=CanvasRoot}" Placement="Bottom" AllowsTransparency="True" StaysOpen="True">
+   <Border x:Name="TinyHost" Padding="8,8,8,12" KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="WindowShortcut"
+           TextElement.Foreground="{DynamicResource Ink}" TextElement.FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft JhengHei UI" TextElement.FontSize="14"/>
+  </Popup>
   <Popup x:Name="SideSettings" PlacementTarget="{Binding ElementName=CanvasRoot}" Placement="Right" AllowsTransparency="True" StaysOpen="True">
    <Border x:Name="SideHost" Padding="12,12,12,16" KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="AppearanceKey" PreviewMouseDown="AppearanceMouseDown"
            TextElement.Foreground="{DynamicResource Ink}" TextElement.FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft JhengHei UI" TextElement.FontSize="14"/>

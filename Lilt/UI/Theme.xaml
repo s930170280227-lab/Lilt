@@ -3,15 +3,19 @@
  <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
  <Style x:Key="PlaylistIcon" TargetType="Path">
   <Setter Property="VerticalAlignment" Value="Center"/>
-  <Setter Property="Stroke" Value="{DynamicResource Teal}"/>
+  <Setter Property="Stroke" Value="{DynamicResource Secondary}"/>
   <Setter Property="StrokeThickness" Value="1.6"/>
   <Setter Property="StrokeStartLineCap" Value="Round"/>
   <Setter Property="StrokeEndLineCap" Value="Round"/>
   <Setter Property="StrokeLineJoin" Value="Round"/>
   <Setter Property="Data" Value="M1 2 H14 M1 7 H9 M1 12 H6 M14 15 V7 L18 8 M14 15 A3 2.4 0 1 0 14 15.01"/>
-  <Style.Triggers><DataTrigger Binding="{Binding IsLiked}" Value="True">
+  <Style.Triggers>
+   <DataTrigger Binding="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+    <Setter Property="Stroke" Value="{DynamicResource RowAccent}"/>
+   </DataTrigger>
+   <DataTrigger Binding="{Binding IsLiked}" Value="True">
    <Setter Property="Data" Value="M10,17 C8,15 1,10 1,5.6 C1,0 7,-.2 10,4 C13,-.2 19,0 19,5.6 C19,10 12,15 10,17 Z"/>
-   <Setter Property="Fill" Value="{DynamicResource Teal}"/>
+   <Setter Property="Stroke" Value="{DynamicResource Teal}"/><Setter Property="Fill" Value="{DynamicResource Teal}"/>
   </DataTrigger></Style.Triggers>
  </Style>
  <Style x:Key="SortMenu" TargetType="ContextMenu">
@@ -116,14 +120,53 @@
   <Setter Property="BorderThickness" Value="1"/>
   <Setter Property="VerticalAlignment" Value="Bottom"/>
   <Setter Property="Margin" Value="6,0,6,0"/>
-  <Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#071728" BlurRadius="16" ShadowDepth="4" Direction="270" Opacity=".2"/></Setter.Value></Setter>
+  <Setter Property="Effect"><Setter.Value><DropShadowEffect Color="#071728" BlurRadius="12" ShadowDepth="3" Direction="270" Opacity=".14"/></Setter.Value></Setter>
  </Style>
+ <Style x:Key="PlayHint" TargetType="Path">
+  <Setter Property="Data" Value="M1 1 L11 7 L1 13 Z"/>
+  <Setter Property="HorizontalAlignment" Value="Center"/>
+  <Setter Property="VerticalAlignment" Value="Center"/>
+  <Setter Property="Fill" Value="{DynamicResource Ink}"/>
+  <Setter Property="Visibility" Value="Collapsed"/>
+  <Style.Triggers>
+   <MultiDataTrigger>
+    <MultiDataTrigger.Conditions>
+     <Condition Binding="{Binding Playable}" Value="True"/>
+     <Condition Binding="{Binding IsMouseOver,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True"/>
+     <Condition Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="MiniSong"/>
+    </MultiDataTrigger.Conditions>
+    <Setter Property="Visibility" Value="Visible"/>
+   </MultiDataTrigger>
+  </Style.Triggers>
+ </Style>
+ <DataTemplate x:Key="TinySong">
+  <Grid Height="38">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <TextBlock x:Name="Index" VerticalAlignment="Center" Text="{Binding Number}" HorizontalAlignment="Center" FontSize="11" Foreground="{DynamicResource Secondary}"/>
+   <Path x:Name="Hint" Style="{StaticResource PlayHint}"/>
+   <Path x:Name="Signal" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource RowAccent}"
+         StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,5 V10 M5,1 V13 M9,3 V11" Visibility="Collapsed"/>
+   <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,6,0">
+    <TextBlock Text="{Binding Name}" ToolTip="{Binding Name}" FontWeight="SemiBold"/>
+    <TextBlock Text="{Binding Artist}" ToolTip="{Binding Artist}" FontSize="12" Foreground="{DynamicResource Secondary}"/>
+   </StackPanel>
+  </Grid>
+  <DataTemplate.Triggers>
+   <DataTrigger Binding="{Binding Tag,RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="Playing">
+    <Setter TargetName="Signal" Property="Visibility" Value="Visible"/>
+    <Setter TargetName="Index" Property="Visibility" Value="Collapsed"/>
+   </DataTrigger>
+   <Trigger SourceName="Hint" Property="Visibility" Value="Visible"><Setter TargetName="Index" Property="Visibility" Value="Collapsed"/></Trigger>
+   <DataTrigger Binding="{Binding Playable}" Value="False"><Setter Property="Opacity" Value=".54"/></DataTrigger>
+  </DataTemplate.Triggers>
+ </DataTemplate>
  <DataTemplate x:Key="MiniSong">
   <Grid Height="39">
    <Grid.Style><Style TargetType="Grid"><Style.Triggers>
     <DataTrigger Binding="{Binding Playable}" Value="False"><Setter Property="Opacity" Value=".54"/></DataTrigger>
    </Style.Triggers></Style></Grid.Style>
    <Grid.ColumnDefinitions><ColumnDefinition Width="35"/><ColumnDefinition Width="1.8*"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Path Style="{StaticResource PlayHint}"/>
    <Path x:Name="Signal" HorizontalAlignment="Center" VerticalAlignment="Center" Stroke="{DynamicResource RowAccent}"
          StrokeThickness="2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,5 V10 M5,1 V13 M9,3 V11">
     <Path.Visibility><MultiBinding Converter="{StaticResource PlayingMarker}">
@@ -153,7 +196,7 @@
    <ControlTemplate TargetType="Button">
     <Grid Background="Transparent">
      <Grid x:Name="KeyFaceArea">
-     <Border x:Name="Lift" Style="{StaticResource KeyShape}" Background="#39051826" Margin="0,2,0,-2"/>
+     <Border x:Name="Lift" Style="{StaticResource KeyShape}" Background="#20051826" Margin="0,1,0,-1"/>
      <Border Style="{StaticResource KeyShape}" Background="{DynamicResource KeyFace}"/>
      <Border Style="{StaticResource KeyShape}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
      <Border x:Name="Light" Style="{StaticResource KeyShape}" BorderBrush="{DynamicResource KeyHighlight}" Margin="1" BorderThickness="0,1,0,0">
@@ -182,7 +225,7 @@
       <Setter TargetName="Symbol" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX=".75" ScaleY=".75"/></Setter.Value></Setter>
      </Trigger>
      <Trigger Property="Tag" Value="Primary">
-      <Setter TargetName="Lift" Property="Background" Value="#AB00514D"/>
+      <Setter TargetName="Lift" Property="Background" Value="#6900514D"/>
       <Setter TargetName="Light" Property="BorderBrush" Value="#64D4FFF8"/>
       <Setter TargetName="Over" Property="Background" Value="#18FFFFFF"/>
       <Setter Property="BorderBrush" Value="#22003C41"/>

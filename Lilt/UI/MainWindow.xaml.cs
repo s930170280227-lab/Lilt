@@ -81,6 +81,7 @@ public partial class MainWindow : Window
         closed=true;
         FinishColorEdit();
         SideSettings.IsOpen=false;
+        CloseMiniPanel();
         maintenance.Stop();
         download?.Cancel();
         EndSession();
@@ -155,8 +156,8 @@ public partial class MainWindow : Window
     {
         Player.Visibility=AccountBar.Visibility=MiniSwitch.Visibility=Visibility.Visible;
         Setup.Visibility=Visibility.Collapsed;
-        if (returnToMini) SetMini(true);
-        returnToMini=openedFromPlayer=false;
+        if (returnToMini) SetMini(true,returnToTiny);
+        returnToTiny=returnToMini=openedFromPlayer=false;
         KeyInput.Clear();
         Fade(Player);
     }
@@ -171,6 +172,7 @@ public partial class MainWindow : Window
         HideAppearance();
         openedFromPlayer=true;
         returnToMini=mini;
+        returnToTiny=tiny;
         PrepareSetup();
         Back.Focus();
     }
@@ -284,7 +286,7 @@ public partial class MainWindow : Window
         if (MessageBox.Show(this,"要刪除此播放器的本機授權、Soloist 金鑰、配對及快取嗎？","中斷連結",MessageBoxButton.OKCancel)!=MessageBoxResult.OK) return;
         try
         {
-            openedFromPlayer=returnToMini=false;
+            openedFromPlayer=returnToTiny=returnToMini=false;
             EndSession();
             store.Disconnect();
             settings.ClientId="";
@@ -385,7 +387,7 @@ public partial class MainWindow : Window
             await LoadLists(Playlist.Liked().Id);
         }
         catch (Exception) when (ct.IsCancellationRequested) { }
-        catch (Exception ex) { if (GrantLibrary.IsVisible) Empty.Text=Explain(ex); }
+        catch (Exception ex) { if (GrantLibrary.Visibility==Visibility.Visible) Empty.Text=Explain(ex); }
         finally { GrantLibrary.IsEnabled=true; }
     }
     internal void Display(List<Song> songs)
@@ -403,6 +405,6 @@ public partial class MainWindow : Window
         string update=updateNote!="" ? updateNote : soloist.Expires<DateTime.Now.AddDays(10) ?
             (settings.AutoUpdate ? "Soloist 即將到期，等待官方新版。" : "Soloist 即將到期，請至設定更新。") : "";
         Notice.Text=new[]{engineError,message,syncError,update}.FirstOrDefault(x=>x.Length>0) ?? "";
-        Notice.Visibility=Notice.Text.Length==0 ? Visibility.Collapsed : Visibility.Visible;
+        UpdateNotice();
     }
 }

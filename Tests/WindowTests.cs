@@ -66,9 +66,17 @@ static partial class Program
             }
             void VerifyButton(Button b)
             {
+                // A transient desktop overlay can cover a button during the native check.
                 var pt=Screen(b,b.ActualWidth/2,b.ActualHeight/2);
+                for (int attempt=0;attempt<12 && WindowFromPoint(pt)!=hwnd;attempt++)
+                {
+                    Pump(250);
+                    pt=Screen(b,b.ActualWidth/2,b.ActualHeight/2);
+                }
                 var pointParam=(IntPtr)((pt.X & 0xffff) | (pt.Y << 16));
                 var hit=SendMessageW(hwnd,0x0084,IntPtr.Zero,pointParam); // WM_NCHITTEST
+                if (WindowFromPoint(pt)!=hwnd || hit!=(IntPtr)1)
+                    Console.WriteLine($"hit={hit} target={hwnd} actual={WindowFromPoint(pt)} at {pt} rect={Screen(front,0,0)}..{Screen(front,front.ActualWidth,front.ActualHeight)} state={front.WindowState}");
                 Check(b.IsVisible && b.IsEnabled && WindowFromPoint(pt)==hwnd && hit==(IntPtr)1,
                     b.Name+" receives client input instead of title drag or pass-through");
             }
@@ -246,6 +254,10 @@ static partial class Program
                 (string)front.MiniSortTracks.ToolTip=="歌曲排序 · 時長 ↑" && front.Songs.Tag as string=="id1",
                 "Mini duration sort changes list and regular label without changing playback");
             Press(front.MiniSwitch);
+            Check(MatchesSize(488,138) && front.TinyNow.IsVisible && !front.Songs.IsVisible &&
+                Corner()==fullCorner,"Mini to strip keeps the corner and shows the current track");
+            CaptureMini("TinyDark");
+            Press(front.MiniSwitch);
             Check(Corner()==fullCorner && front.SortTracks.IsVisible && !front.MiniSortTracks.IsVisible &&
                 front.Songs.Items[0] is Song {Index:7},"Expand keeps bottom right and mini sort");
             Press(front.SortTracks);
@@ -267,6 +279,7 @@ static partial class Program
             front.Top-=12;
             Flush();
             var movedCorner=Corner();
+            Press(front.MiniSwitch);
             Press(front.MiniSwitch);
             Check(movedCorner!=fullCorner && Corner()==movedCorner,$"Expand after moving mini keeps new corner {movedCorner}, actual {Corner()}");
             Press(front.MiniSwitch);
@@ -319,6 +332,46 @@ static partial class Program
             front.ResetLook.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             front.Apply(current with {Shuffle=true});
             CaptureMini("MiniLight");
+            Press(front.Gear);
+            Press(front.MiniSwitch);
+            Check(MatchesSize(488,138) && !front.MiniSortTracks.IsVisible && front.MiniVolume.IsVisible,
+                "Compact controls fit the strip");
+            CaptureMini("TinyLight");
+            Press(front.MiniLibrary);
+            Check(front.TinyPopup.IsOpen && front.MiniLists.Items.Count==5 && front.TinySongs.Items.Count==8 &&
+                front.TinySongs.Tag as string=="id1" && front.MiniLists.SelectedIndex==1,"Two-column popup follows shared playback and library");
+            SaveControl(front.TinyHost,"TinyLibrary",Brushes.LightGray);
+            front.TinySortTracks.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Flush();
+            var stripSort=front.TinySortTracks.ContextMenu!;
+            Check(stripSort.IsVisible && stripSort.Items.Count==5,"Strip sort menu is reachable in popup");
+            SelectOrder(stripSort,4);
+            Check(front.TinyPopup.IsOpen && front.TinySongs.Items[0] is Song {Index:7},"Sorting updates strip without dismissing it");
+            front.ChangeOrder(false,"Added",false);
+            Flush();
+            ClickRow(front.MiniLists,2);
+            Check(front.TinyPopup.IsOpen && front.Library.SelectedIndex==2,$"Choosing a playlist keeps the song column open (open={front.TinyPopup.IsOpen}, list={front.Library.SelectedIndex})");
+            ClickRow(front.MiniLists,1);
+            front.Display(tracks);
+            Flush();
+            ClickRow(front.TinySongs,2);
+            Check(!front.TinyPopup.IsOpen && front.Songs.Tag as string=="id2" && front.TrackName.Text==tracks[2].Name,
+                "Clicking a song closes the popup and previews the track");
+            front.Apply(current);
+            Press(front.MiniVolume);
+            Check(front.TinyPopup.IsOpen && front.Volume.IsVisible && !front.TinySongs.IsVisible,"Strip reuses volume controls");
+            Escape();
+            Flush();
+            Check(!front.TinyPopup.IsOpen,"Escape closes the strip popup");
+            front.MiniSwitch.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Right) {
+                RoutedEvent=UIElement.MouseRightButtonUpEvent });
+            Flush();
+            var modes=front.MiniSwitch.ContextMenu!;
+            Check(modes.Items.Count==3 && modes.Items[2] is MenuItem {IsChecked:true},"Right click shows the active view");
+            SaveControl(modes,"Modes",(Brush)front.FindResource("PopupSurface"));
+            SelectOrder(modes,1);
+            Check(MatchesSize(430,367) && front.Songs.IsVisible && front.MiniSortTracks.IsVisible,"Choose five-track view directly");
+            Press(front.Gear);
             ((Button)front.Swatches.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             front.Glass.Value=35;
             CaptureMini("MiniBlue");
@@ -337,6 +390,7 @@ static partial class Program
             Flush();
             Check(front.MiniLibrary.IsVisible && front.Client.Text=="" && front.Songs.Tag as string=="id1","Escape discards unsubmitted credentials without restarting");
             Press(front.MiniSwitch);
+            Press(front.MiniSwitch);
             Check(MatchesSize(945,650) && front.Seek.IsVisible && front.Volume.IsVisible &&
                 front.Hex.Text=="#90BCE8" && front.Glass.Value==35 && front.Library.SelectedIndex==1,"Restore size, playlist, color and opacity");
             ClickRow(front.Songs,3);
@@ -351,6 +405,7 @@ static partial class Program
             SelectOrder(front.MiniSortTracks.ContextMenu!,3);
             Check(front.Songs.Items[0] is Song {Index:7} && front.SortLabel.Text=="新增日期 ↓","Mini newest first");
             Press(front.MiniSwitch);
+            Press(front.MiniSwitch);
             Check(front.CanvasRoot.Clip is RectangleGeometry clip && clip.Rect.Size==front.CanvasRoot.RenderSize,
                 "Rounded clip tracks resized bounds");
             Press(front.MaxButton);
@@ -358,7 +413,8 @@ static partial class Program
             Press(front.MiniSwitch);
             Check(front.WindowState==WindowState.Normal && MatchesSize(430,367),"Maximized to mini");
             Press(front.MiniSwitch);
-            Check(front.WindowState==WindowState.Maximized,"Mini back to maximized");
+            Press(front.MiniSwitch);
+            Check(front.WindowState==WindowState.Maximized,"Strip back to maximized");
             Check(front.CanvasRoot.Clip==null && front.TitleTint.CornerRadius.TopLeft==0,"Square when maximized");
             Press(front.MaxButton);
             Check(front.CanvasRoot.Clip is RectangleGeometry { RadiusX:12 },"Round when restored");

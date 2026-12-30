@@ -10,15 +10,20 @@ namespace Lilt;
 
 public partial class MainWindow
 {
-    bool mini, returnToMini, normalMaximized;
+    bool mini, tiny, returnToMini, returnToTiny, normalMaximized;
     Rect normalBounds;
     DataTemplate normalSong = null!;
 
     void InitializeMini()
     {
         normalSong=Songs.ItemTemplate;
-        LocationChanged+=(_,_)=>CloseSideSettings();
-        SizeChanged+=(_,_)=>CloseSideSettings();
+        LocationChanged+=(_,_)=>CloseFloatingPanels();
+        SizeChanged+=(_,_)=>CloseFloatingPanels();
+        CanvasRoot.PreviewMouseDown+=(_,e)=>{
+            if (TinyPopup.IsOpen && e.OriginalSource is Visual target && CanvasRoot.IsAncestorOf(target) &&
+                !MiniLibrary.IsMouseOver && !MiniVolume.IsMouseOver)
+                CloseMiniPanel();
+        };
         Deactivated+=(_,_)=>{
             if (!choosingColor) CloseSideSettings();
             CloseMiniPanel();
@@ -28,7 +33,44 @@ public partial class MainWindow
         };
     }
 
-    void ToggleMini(object sender,RoutedEventArgs e) => SetMini(!mini);
+    void CloseFloatingPanels()
+    {
+        CloseSideSettings();
+        if (TinyPopup.IsOpen) CloseMiniPanel();
+    }
+
+    void ToggleMini(object sender,RoutedEventArgs e) => SetMini(!tiny,mini && !tiny);
+
+    void ChooseView(object sender,MouseButtonEventArgs e)
+    {
+        e.Handled=true;
+        ShowViews();
+    }
+
+    void ViewShortcut(object sender,KeyEventArgs e)
+    {
+        if (e.Key!=Key.Apps && !(e.Key==Key.F10 && Keyboard.Modifiers==ModifierKeys.Shift)) return;
+        e.Handled=true;
+        ShowViews();
+    }
+
+    void ShowViews()
+    {
+        CloseMiniPanel();
+        if (AppearanceOpen) HideAppearance();
+        var menu=CreateMenu(MiniSwitch,158,System.Windows.Controls.Primitives.PlacementMode.Bottom);
+        void Add(string title,bool compact,bool strip)
+        {
+            var item=new MenuItem { Header=title,Style=(Style)FindResource("SortOption"),
+                IsChecked=mini==compact && tiny==strip };
+            item.Click+=(_,_)=>SetMini(compact,strip);
+            menu.Items.Add(item);
+        }
+        Add("一般模式",false,false);
+        Add("迷你模式",true,false);
+        Add("超迷你模式",true,true);
+        menu.IsOpen=true;
+    }
 
     [StructLayout(LayoutKind.Sequential)]
     struct PixelRect { public int Left,Top,Right,Bottom; }
@@ -61,9 +103,9 @@ public partial class MainWindow
         SetWindowPos(hwnd,IntPtr.Zero,x,y,0,0,noSize|noZOrder|noActivate);
     }
 
-    void SetMini(bool enabled)
+    void SetMini(bool enabled,bool strip=false)
     {
-        if (mini==enabled) return;
+        if (mini==enabled && tiny==strip) return;
         if (AppearanceOpen) HideAppearance();
         CloseMiniPanel();
         if (Devices.ContextMenu!=null) Devices.ContextMenu.IsOpen=false;
@@ -72,18 +114,32 @@ public partial class MainWindow
         bool anchor=GetWindowRect(hwnd,out var before);
         const uint nearestMonitor=2;
         var monitor=MonitorFromWindow(hwnd,nearestMonitor);
-        if (enabled)
+        if (enabled && !mini)
         {
             normalMaximized=WindowState==WindowState.Maximized;
             normalBounds=RestoreBounds;
             if (normalBounds.IsEmpty) normalBounds=new Rect(Left,Top,Width,Height);
         }
         WindowState=WindowState.Normal;
+        if (mini!=enabled)
+        {
+            if (enabled)
+            {
+                AudioPanel.Children.Remove(VolumeRow);
+                VolumeFlyout.Child=VolumeRow;
+            }
+            else
+            {
+                VolumeFlyout.Child=null;
+                AudioPanel.Children.Add(VolumeRow);
+            }
+        }
         mini=enabled;
-        MinWidth=mini ? 430 : 910;
-        MinHeight=mini ? 367 : 620;
-        Width=mini ? 430 : normalBounds.Width;
-        Height=mini ? 367 : normalBounds.Height;
+        tiny=strip;
+        MinWidth=tiny ? 488 : mini ? 430 : 910;
+        MinHeight=tiny ? 138 : mini ? 367 : 620;
+        Width=mini ? MinWidth : normalBounds.Width;
+        Height=mini ? MinHeight : normalBounds.Height;
         if (!mini && normalMaximized)
         {
             Left=normalBounds.Left;
@@ -95,10 +151,14 @@ public partial class MainWindow
         var compact=mini ? Visibility.Visible : Visibility.Collapsed;
         var full=mini ? Visibility.Collapsed : Visibility.Visible;
         Account.MaxWidth=mini ? 45 : 180;
-        MiniSwitch.ToolTip=mini ? "返回一般模式" : "切換到迷你模式";
-        AutomationProperties.SetName(MiniSwitch,(string)MiniSwitch.ToolTip);
+        var next=tiny ? "返回一般模式" : mini ? "切換到超迷你模式" : "切換到迷你模式";
+        MiniSwitch.ToolTip=next+" · 右鍵選擇模式";
+        AutomationProperties.SetName(MiniSwitch,next);
+        ModeIndicator.Width=tiny ? 12 : 8.5;
+        ModeIndicator.Height=tiny ? 3 : 6;
         if (mini) MiniSwitch.SetResourceReference(BackgroundProperty,"Mint");
         else MiniSwitch.ClearValue(BackgroundProperty);
+        ConfigureStrip();
 
         LibraryWidth.Width=new GridLength(mini ? 0 : 236);
         LibraryGap.Width=new GridLength(mini ? 0 : 10);
@@ -111,31 +171,61 @@ public partial class MainWindow
         Now.Visibility=SeekRow.Visibility=AudioPanel.Visibility=full;
         MiniBrowse.Visibility=MiniAudio.Visibility=compact;
         TransportHeight.Height=new GridLength(mini ? 54 : 49);
-        TransportWidth.Width=mini ? new GridLength(174) : new GridLength(1.5,GridUnitType.Star);
+        NowWidth.Width=tiny ? new GridLength(154) : new GridLength(1,GridUnitType.Star);
+        TransportWidth.Width=mini ? new GridLength(tiny ? 178 : 174) : new GridLength(1.5,GridUnitType.Star);
         foreach (var b in new[]{ModeButton,Previous,Next}) b.Tag=mini ? "Mini" : null;
         Previous.Margin=mini ? new Thickness(0,0,7,0) : new Thickness(9,0,9,0);
         Next.Margin=new Thickness(mini ? 7 : 9,0,0,0);
         // Keep Play centered. Each 22 DIP secondary key retains a 36 DIP click target.
-        TransportBar.RenderTransform=mini ? new TranslateTransform(-18,0) : Transform.Identity;
-        if (mini)
-        {
-            AudioPanel.Children.Remove(VolumeRow);
-            VolumeFlyout.Child=VolumeRow;
-        }
-        else
-        {
-            VolumeFlyout.Child=null;
-            AudioPanel.Children.Add(VolumeRow);
-        }
-        if (Songs.ItemsSource is List<Song> songs && state?.Song is { } current &&
+        TransportBar.RenderTransform=mini && !tiny ? new TranslateTransform(-18,0) : Transform.Identity;
+        if (!tiny && Songs.ItemsSource is List<Song> songs && state?.Song is { } current &&
             songs.Find(s=>s.Id==current.Id) is { } playing) Songs.ScrollIntoView(playing);
+    }
+
+    // A popup lets the strip stay anchored while WPF flips the sheet above it near a screen edge.
+    void ConfigureStrip()
+    {
+        TinyNow.Visibility=TinyBrowser.Visibility=tiny ? Visibility.Visible : Visibility.Collapsed;
+        MiniSortTracks.Visibility=SongPane.Visibility=tiny ? Visibility.Collapsed : Visibility.Visible;
+        ControlPane.Margin=new Thickness(0,tiny ? 0 : 10,0,0);
+        MiniLists.Tag=tiny ? "Strip" : null;
+        ListFlyout.Width=tiny ? 472 : 228;
+        ListFlyout.Height=tiny ? 250 : 225;
+        ListFlyout.Margin=VolumeFlyout.Margin=tiny ? default : new Thickness(6,0,6,0);
+        MiniOverlay.Margin=tiny ? default : new Thickness(0,-6,0,-6);
+        if (tiny)
+        {
+            Player.Children.Remove(MiniOverlay);
+            TinyHost.Child=MiniOverlay;
+        }
+        else if (TinyHost.Child!=null)
+        {
+            TinyHost.Child=null;
+            Player.Children.Add(MiniOverlay);
+        }
+        UpdateNotice();
+    }
+
+    void UpdateNotice()
+    {
+        bool show=Notice.Text.Length!=0;
+        Notice.Visibility=show ? Visibility.Visible : Visibility.Collapsed;
+        if (!tiny) return;
+        // Keep controls reachable even when a long device or pairing warning wraps.
+        Notice.Measure(new Size(438,double.PositiveInfinity));
+        double previous=MinHeight;
+        MinHeight=138+(show ? Math.Ceiling(Notice.DesiredSize.Height) : 0);
+        if (Math.Abs(Height-previous)<1) Height=MinHeight;
     }
 
     void MiniSongClick(object sender,MouseButtonEventArgs e)
     {
         if (!mini || e.ChangedButton!=MouseButton.Left || e.ClickCount!=1 || e.OriginalSource is not DependencyObject target) return;
-        if (ItemsControl.ContainerFromElement(Songs,target) is ListBoxItem { DataContext:Song song })
+        if (ItemsControl.ContainerFromElement((ListBox)sender,target) is ListBoxItem { DataContext:Song song })
+        {
+            if (sender==TinySongs) e.Handled=true;
             StartSong(song);
+        }
     }
 
     void ToggleMiniPanel(object sender,RoutedEventArgs e)
@@ -147,6 +237,11 @@ public partial class MainWindow
         MiniOverlay.Visibility=Visibility.Visible;
         ListFlyout.Visibility=library ? Visibility.Visible : Visibility.Collapsed;
         VolumeFlyout.Visibility=library ? Visibility.Collapsed : Visibility.Visible;
+        if (tiny)
+        {
+            TinyPopup.HorizontalOffset=library ? 0 : Math.Max(0,CanvasRoot.ActualWidth-250);
+            TinyPopup.IsOpen=true;
+        }
         ((Button)sender).SetResourceReference(BackgroundProperty,"Mint");
         if (library)
         {
@@ -178,7 +273,8 @@ public partial class MainWindow
 
     void PickMiniList(Playlist list)
     {
-        CloseMiniPanel();
+        if (tiny) MiniLists.SelectedItem=list;
+        else CloseMiniPanel();
         Library.SelectedItem=list;
     }
 
@@ -193,8 +289,9 @@ public partial class MainWindow
     {
         if (MiniOverlay.Visibility!=Visibility.Visible) return;
         var button=ListFlyout.Visibility==Visibility.Visible ? MiniLibrary : MiniVolume;
+        TinyPopup.IsOpen=false;
         MiniOverlay.Visibility=Visibility.Collapsed;
         button.ClearValue(BackgroundProperty);
-        if (IsActive) button.Focus();
+        if (!closed && IsActive) button.Focus();
     }
 }

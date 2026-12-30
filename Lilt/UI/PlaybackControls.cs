@@ -349,7 +349,7 @@ public partial class MainWindow
     }
     void SongKey(object sender,KeyEventArgs e)
     {
-        if (e.Key==Key.Enter && Songs.SelectedItem is Song song) { e.Handled=true; StartSong(song); }
+        if (e.Key==Key.Enter && ((ListBox)sender).SelectedItem is Song song) { e.Handled=true; StartSong(song); }
     }
     void PlayList(object sender,RoutedEventArgs e)
     {
@@ -373,6 +373,7 @@ public partial class MainWindow
         if (!ControlPane.IsEnabled || Library.SelectedItem is not Playlist p) return;
         if (!song.Playable) { message="此項目是本機檔案、非歌曲或暫時無法播放。"; Status(); return; }
         if (Songs.ItemsSource is not IEnumerable<Song> items) return;
+        if (tiny) CloseMiniPanel();
         PreviewSong(song,state?.Device);
         await Act(async a=>{
             if (pendingPlayback?.SongId!=song.Id) return;

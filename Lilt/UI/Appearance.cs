@@ -295,7 +295,7 @@ public partial class MainWindow
         }
         var accent=dark ? Blend(hue,Colors.White,.65) : Blend(hue,Color.FromRgb(14,29,46),.77);
         var baseColor=Blend(dark ? Color.FromRgb(27,47,64) : Colors.White,tint,.33);
-        var hover=Blend(baseColor,accent,dark ? .095 : .085);
+        var hover=Blend(baseColor,dark ? Colors.White : Color.FromRgb(42,57,72),dark ? .075 : .055);
         var selected=Blend(baseColor,accent,dark ? .18 : .16);
         return (hover,selected,accent);
     }

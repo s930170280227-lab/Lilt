@@ -1,4 +1,4 @@
-# Lilt 使用說明
+# Lilt 1.8.0 使用說明
 
 [首次登入](#首次登入) · [播放與外觀](#播放與外觀) · [常見問題](#常見問題) · [資料與解除連結](#資料與解除連結) · [English](#english)
 
@@ -95,15 +95,26 @@ http://127.0.0.1:43829/callback
 
 ## 播放與外觀
 
+按「設定」左邊的小視窗圖示，依序切換 **一般 → 迷你 → 超迷你 → 一般**。在同一顆按鈕上按右鍵就能直接選擇。切換時會盡量固定視窗右下角。
+
 | 迷你模式播放清單 | 按 ☰ 切換歌單 |
 | :---: | :---: |
 | <img src="images/MiniDark.png" width="365" alt="五首歌、播放鍵、音量與播放裝置"> | <img src="images/MiniLibrary.png" width="365" alt="已按讚的歌曲與我的歌單選單"> |
 
-- **切換視窗**　按齒輪左側的小視窗圖示。迷你模式預設列出五首歌，滾輪可繼續瀏覽。拖動迷你視窗後再展開，會盡量固定新的右下角。
-- **播放**　一般模式雙擊歌曲，迷你模式點一下。也能選取後按 Enter。底部可切換順序、歌單循環和隨機播放。
-- **[歌曲排序](images/MiniTrackOrder.png)**　一般模式按「播放歌單」旁的排序鍵，迷你模式按 ☰ 旁的 ⇅。預設新增日期由新到舊。再選相同欄位就會反向。要讓後續播放套用新順序，請重新點歌。這不會修改 Spotify 的歌單。
+### 超迷你模式怎麼選歌？
+
+<p align="center"><img src="images/TinyLight.png" width="488" alt="超迷你播放列，歌名左側是三條線按鈕"><br><img src="images/TinyLibrary.png" width="488" alt="左欄選歌單，右欄點歌，音波標出正在播放的歌曲"></p>
+
+1. 按歌名左側的 **☰**，展開歌單和歌曲。若視窗靠近螢幕底部，面板會優先利用上方空間。
+2. 在左欄選「已按讚的歌曲」或你的歌單。右欄可以用滾輪往下找，停在歌名上可查看全名。音波代表正在播放，滑鼠移到其他可播放歌曲時會看到 ▶。
+3. 點一下右欄的歌曲開始播放，面板會自動收起。只想瀏覽時，按 Esc 或點面板外即可關閉。
+
+### 播放和排序
+
+- **播放**　一般模式雙擊歌曲。迷你模式預設顯示五首，按 ☰ 換歌單。兩種小視窗都能單擊歌曲播放，也可以選取後按 Enter。底部可切換順序、歌單循環和隨機播放。
+- **[歌曲排序](images/MiniTrackOrder.png)**　一般模式按「播放歌單」旁的排序鍵，迷你模式按 ☰ 旁的 ⇅，超迷你模式按右欄上方的 ⇅。預設按新增日期由新到舊，再選同一欄可反向。重新點歌後，接下來的歌曲會依新順序播放。Spotify 上的歌單順序不會改變。
 - **音量與裝置**　右下角的喇叭可調整音量，旁邊的裝置選單可以切換手機與電腦。部分手機需用實體音量鍵。
-- **外觀**　按齒輪或 Ctrl + 逗號可更換背景色、深淺模式與透明度。兩種視窗共用設定。
+- **外觀**　按齒輪或 Ctrl + 逗號可更換背景色、深淺模式與透明度。三種視窗共用設定。
 - **離開帳號設定**　按「返回播放器」或 Esc 即可返回，不會重啟播放器。
 
 ## 常見問題
@@ -135,6 +146,14 @@ Lilt 向 Spotify 讀取帳號、個人歌單、已按讚歌曲、封面、播放
 3. Click **取得金鑰** to open [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist). If prompted, [review the terms](images/SoloistTerms.png) and click **Accept** if you agree. Under **Your API key**, click [Generate API Key](images/SoloistGenerate.png). If a key is already present, simply click **Copy** below it. Paste the key into Lilt’s second field and wait for **已就緒**. If the download fails, expand Soloist and click **重試** to retry or **手動選取** to select `soloist.exe` from the extracted [official Windows x64 archive](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates).
 4. Click **登入 Spotify**. Review and approve the permissions in your browser on this PC within four minutes. If Spotify rejects the redirect URI, check the port and path above, including the absence of a trailing slash.
 5. Once playlists appear, keep Lilt open and switch to the Spotify desktop app. Follow the [illustrated pairing steps](images/SpotifyConnect.png). Click **①** the devices icon just left of the volume control, then **②** the name shown under the turntable on the Lilt login screen, such as **Lilt · Studio**. “This computer” selects Spotify’s desktop player. If Lilt is missing, check the account and local network. Double-click a track in Lilt to test playback.
+
+### Switching views and playing a track
+
+Click the small window icon beside **設定** to cycle through **一般模式** (Full), **迷你模式** (Mini), **超迷你模式** (compact bar) and back to Full. Right-click the same button to choose directly.
+
+- **Full** — Double-click a track, or select one and press Enter.
+- **Mini** — Scroll the five-track list and click once to play. Use ☰ to change playlists.
+- **Compact bar** — Open ☰, choose a playlist on the left, then click a track on the right. The panel closes when you choose a playable track. Press Esc or click outside to dismiss it without playing. Use ⇅ above the right column to sort songs. All three views share sorting and appearance settings.
 
 **Dashboard screenshots** · [Create app](images/SpotifyCreateApp.png) → [Open Settings](images/SpotifyAppHome.png) → [Copy Client ID](images/SpotifyAppSettings.png). Spotify’s screenshots show sample values. Use the Lilt redirect URI above and your own Client ID.
 
