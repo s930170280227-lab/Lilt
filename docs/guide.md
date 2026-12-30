@@ -77,10 +77,19 @@ http://127.0.0.1:43829/callback
 
 ### 4. 在 Spotify 配對這台電腦
 
-1. 保持 Lilt 開啟，切到 **Spotify 電腦版**。
-2. 在 Spotify 的播放列右下角按裝置圖示，開啟 **Connect** 裝置清單。
-3. 選取 **Lilt · 你的電腦名稱**。如果只看到「這部電腦」，請先查看下方的排除方式。
-4. 回到 Lilt，打開「已按讚的歌曲」或自己的歌單，雙擊一首可播放的歌曲。確認右下角顯示 Lilt，聲音從這台電腦播出。
+看到歌單後，保持 Lilt 開啟，切到 **Spotify 電腦版**。請在 Spotify 裡完成以下兩步。
+
+**① 開啟裝置清單**　按右下角播放列中、音量喇叭左側的裝置圖示。畫面會展開 **Connect** 面板。
+
+**② 選取 Lilt**　點選名稱以 **Lilt ·** 開頭的那一列。圖中的電腦名叫 Studio，所以要選 **Lilt · Studio**。請對照你在 Lilt 登入畫面唱盤下方看到的名稱。選「這部電腦」會讓 Spotify 桌面程式播放，無法完成 Lilt 配對。
+
+<p align="center">
+  <img src="images/SpotifyConnect.png" width="420" alt="Spotify 電腦版配對示意圖。① 點音量左側的裝置按鈕，② 在 Connect 選擇 Lilt · Studio。">
+</p>
+
+*配對示意圖取材自 [Sidify 的 Spotify 電腦版截圖](https://www.sidify.de/guide/spotify-jam-starten-beitreten-fehlerbehebung.html)，經 AI 改為繁體中文、加入範例裝置名稱與操作標記。實際版面可能因版本而異。*
+
+**確認配對**　回到 Lilt，打開「已按讚的歌曲」或自己的歌單，雙擊一首可播放的歌曲。確認右下角顯示 Lilt，聲音從這台電腦播出。若清單裡找不到 Lilt，請看[常見問題](#常見問題)。
 
 配對成功後，Soloist 通常會記住這台電腦。下次直接開 Lilt 即可，不必一直開著 Spotify 桌面程式。
 
@@ -125,7 +134,7 @@ Lilt 向 Spotify 讀取帳號、個人歌單、已按讚歌曲、封面、播放
 2. Click **複製 Redirect URI**. In the [Developer Dashboard](https://developer.spotify.com/dashboard), choose **Create app**, add a name and description, and register `http://127.0.0.1:43829/callback` under **Redirect URIs**. Choose Web API if asked. Review the terms and save. If the overview does not show your **Client ID**, open **Settings → Basic Information**. Copy your own ID into the first field. Lilt does not use your Client Secret.
 3. Click **取得金鑰** to open [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist). If prompted, [review the terms](images/SoloistTerms.png) and click **Accept** if you agree. Under **Your API key**, click [Generate API Key](images/SoloistGenerate.png). If a key is already present, simply click **Copy** below it. Paste the key into Lilt’s second field and wait for **已就緒**. If the download fails, expand Soloist and click **重試** to retry or **手動選取** to select `soloist.exe` from the extracted [official Windows x64 archive](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates).
 4. Click **登入 Spotify**. Review and approve the permissions in your browser on this PC within four minutes. If Spotify rejects the redirect URI, check the port and path above, including the absence of a trailing slash.
-5. Once playlists appear, keep Lilt open. In the Spotify desktop app, open the device picker and choose the name shown under the turntable on the login screen, such as **Lilt · Studio**. If it is missing, check the account and local network. Double-click a track in Lilt to test playback.
+5. Once playlists appear, keep Lilt open and switch to the Spotify desktop app. Follow the [illustrated pairing steps](images/SpotifyConnect.png). Click **①** the devices icon just left of the volume control, then **②** the name shown under the turntable on the Lilt login screen, such as **Lilt · Studio**. “This computer” selects Spotify’s desktop player. If Lilt is missing, check the account and local network. Double-click a track in Lilt to test playback.
 
 **Dashboard screenshots** · [Create app](images/SpotifyCreateApp.png) → [Open Settings](images/SpotifyAppHome.png) → [Copy Client ID](images/SpotifyAppSettings.png). Spotify’s screenshots show sample values. Use the Lilt redirect URI above and your own Client ID.
 

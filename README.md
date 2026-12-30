@@ -4,7 +4,7 @@
 
 Keep five tracks within reach in a small Windows player. Click a song to play it, or expand the window to see album names and seek through a track.
 
-**[下載 Windows x64 · Download](https://github.com/s930170280227-lab/Lilt/releases/download/v1.7.2/Lilt-1.7.2-Windows-x64-r3.zip)** · [首次登入圖解](docs/guide.md) · [繁體中文](#繁體中文) · [English](#english) · [版本說明](https://github.com/s930170280227-lab/Lilt/releases/latest)
+**[下載 Windows x64 · Download](https://github.com/s930170280227-lab/Lilt/releases/download/v1.7.2/Lilt-1.7.2-Windows-x64-r4.zip)** · [首次登入圖解](docs/guide.md) · [繁體中文](#繁體中文) · [English](#english) · [版本說明](https://github.com/s930170280227-lab/Lilt/releases/latest)
 
 > 需要 **Spotify Premium**、個人 Client ID 和 Soloist API Key。介面為繁體中文。
 >
@@ -23,7 +23,7 @@ Keep five tracks within reach in a small Windows player. Click a song to play it
 3. 用同一個 Premium 帳號[取得 Soloist API Key](https://developer.spotify.com/dashboard/soloist)，貼到第二欄。等 Soloist 顯示「已就緒」，按「登入 Spotify」並在瀏覽器完成授權。
 4. **看到歌單後，還要配對一次才能在這台電腦播放。** 保持 Lilt 開啟，在電腦版 Spotify 右下角開啟裝置清單，選取「Lilt · 你的電腦名稱」。回到 Lilt 雙擊一首歌，確認聲音從電腦播放。
 
-[Client ID 後台截圖](docs/guide.md#1-取得第一欄的-client-id) · [Soloist API Key 取得圖解](docs/guide.md#2-取得第二欄的-soloist-api-key) · [登入或切換裝置遇到問題](docs/guide.md#常見問題)
+[Client ID 後台截圖](docs/guide.md#1-取得第一欄的-client-id) · [Soloist API Key 取得圖解](docs/guide.md#2-取得第二欄的-soloist-api-key) · [首次配對圖解](docs/guide.md#4-在-spotify-配對這台電腦) · [常見問題](docs/guide.md#常見問題)
 
 ### 常用操作
 
