@@ -1,4 +1,4 @@
-# Lilt 1.8.1 使用說明
+# Lilt 1.8.2 使用說明
 
 [首次登入](#首次登入) · [播放與外觀](#播放與外觀) · [常見問題](#常見問題) · [資料與解除連結](#資料與解除連結) · [English](#english)
 
@@ -97,6 +97,8 @@ http://127.0.0.1:43829/callback
 
 按「設定」左邊的小視窗圖示，依序切換 **一般 → 迷你 → 超迷你 → 一般**。在同一顆按鈕上按右鍵就能直接選擇。切換時會盡量固定視窗右下角。
 
+**重新開啟**　Lilt 會記住最後選擇的模式。舉例來說，在超迷你模式關閉 Lilt，下次自動連線時就會以超迷你尺寸開啟。需要登入或連線失敗時，會先顯示完整設定畫面，連線成功後再回到原本的模式。
+
 | 迷你模式播放清單 | 按 ☰ 切換歌單 |
 | :---: | :---: |
 | <img src="images/MiniDark.png" width="365" alt="五首歌、播放鍵、音量與播放裝置"> | <img src="images/MiniLibrary.png" width="365" alt="已按讚的歌曲與我的歌單選單"> |
@@ -154,6 +156,8 @@ Lilt 向 Spotify 讀取帳號、個人歌單、已按讚歌曲、封面、播放
 ### Switching views and playing a track
 
 Click the small window icon beside **設定** to cycle through **一般模式** (Full), **迷你模式** (Mini), **超迷你模式** (compact bar) and back to Full. Right-click the same button to choose directly.
+
+Lilt remembers the last view you chose. For example, if you close the compact bar, Lilt uses that size while reconnecting. If you need to sign in again, the full setup window opens temporarily. Your chosen view returns once you connect.
 
 - **Full** — Double-click a track, or select one and press Enter.
 - **Mini** — Scroll the five-track list and click once to play. Use ☰ to change playlists.

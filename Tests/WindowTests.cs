@@ -1,3 +1,4 @@
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation.Peers;
@@ -15,6 +16,110 @@ static partial class Program
     static extern IntPtr WindowFromPoint(System.Drawing.Point pt);
     [DllImport("user32.dll")]
     static extern IntPtr SendMessageW(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
+
+    static void ViewRestartTests(LocalStore store)
+    {
+        var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
+        MainWindow Open(bool player=true)
+        {
+            var w=new MainWindow(new LocalStore(store.Root)) { ShowInTaskbar=false };
+            w.ShowActivated=w.WindowState==WindowState.Maximized;
+            w.Show();
+            Pump(180);
+            if (player) { w.ShowPlayer(); Pump(220); }
+            return w;
+        }
+        static void Click(Button button)
+        {
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump(190);
+        }
+        static bool SizeIs(MainWindow w,double width,double height)
+        {
+            var dpi=VisualTreeHelper.GetDpi(w);
+            return Math.Abs(w.ActualWidth-width)*dpi.DpiScaleX<=0.501 &&
+                   Math.Abs(w.ActualHeight-height)*dpi.DpiScaleY<=0.501;
+        }
+        try
+        {
+            File.WriteAllText(System.IO.Path.Combine(store.Root,"settings.json"),
+                """{"AutoUpdate":false,"Width":940,"Height":640,"DarkMode":true,"Volume":33}""");
+            var w=Open();
+            Check(w.Seek.IsVisible && SizeIs(w,940,640),"Older preferences start in Full");
+            Click(w.MiniSwitch);
+            Check(w.Songs.IsVisible && w.MiniLibrary.IsVisible && SizeIs(w,430,367),"Choose Mini before closing");
+            Check(store.Load().LastView==PlayerView.Mini,"Save the mode immediately on selection");
+            w.Close();
+            w=Open();
+            Check(w.Songs.IsVisible && w.MiniLibrary.IsVisible && SizeIs(w,430,367),"Mini survives restart");
+            SaveControl(w.CanvasRoot,"ReopenedMini",Brushes.LightGray);
+            Click(w.MiniSwitch);
+            w.Close();
+            w=Open();
+            Check(w.TinyNow.IsVisible && !w.Songs.IsVisible && SizeIs(w,488,138),"Compact bar survives restart");
+            SaveControl(w.CanvasRoot,"ReopenedTiny",Brushes.LightGray);
+            Click(w.Gear);
+            Click(w.AccountBar);
+            Check(w.Setup.IsVisible && SizeIs(w,940,640),"Account settings use the original Full size");
+            w.Close();
+            w=Open(false);
+            Check(w.Setup.IsVisible && !w.Player.IsVisible,"Manual sign-in stays accessible");
+            w.Close();
+            w=Open();
+            Check(w.TinyNow.IsVisible && SizeIs(w,488,138),"Closing setup preserves the last player view");
+            Click(w.MiniSwitch);
+            w.Close();
+            w=Open();
+            Check(w.Seek.IsVisible && SizeIs(w,940,640),"Full survives restart with its own size");
+            Check(store.Load() is {DarkMode:true,Volume:33,AutoUpdate:false},"Unrelated settings stay intact");
+            Click(w.MaxButton);
+            w.MiniSwitch.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Right) {
+                RoutedEvent=UIElement.MouseRightButtonUpEvent });
+            Pump(180);
+            var menu=w.MiniSwitch.ContextMenu!;
+            ((MenuItem)menu.Items[2]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            menu.IsOpen=false;
+            Pump(200);
+            w.Close();
+            w=Open();
+            Check(w.TinyNow.IsVisible && SizeIs(w,488,138),"Right-click selection survives restart from maximized Full");
+            Click(w.MiniSwitch);
+            Check(w.WindowState==WindowState.Maximized,"Full still restores maximized");
+            w.Close();
+            // Simulate an eligible automatic start with an invalid engine path. No network or account needed.
+            var prefs=store.Load();
+            prefs.ClientId="view-test";
+            prefs.EnginePath=Path.Combine(store.Root,"invalid-engine.txt");
+            File.WriteAllText(prefs.EnginePath,"test");
+            store.Protect(prefs.ClientId,"test-only");
+            Directory.CreateDirectory(store.EngineData);
+            foreach (var view in new[]{PlayerView.Mini,PlayerView.Tiny})
+            {
+                prefs.LastView=view;
+                store.Save(prefs);
+                w=new MainWindow(store) { ShowInTaskbar=false };
+                bool compactLaunch=false;
+                w.Loaded+=(_,_)=>{
+                    var dpi=VisualTreeHelper.GetDpi(w);
+                    Console.WriteLine($"Loading {view} {w.Width} x {w.Height} @ {dpi.DpiScaleX} connecting={w.Connecting.IsVisible} setup={w.Setup.IsVisible}");
+                    compactLaunch=w.Connecting.IsVisible && !w.Setup.IsVisible &&
+                        Math.Abs(w.Width-(view==PlayerView.Mini ? 430 : 488))*dpi.DpiScaleX<=0.501 &&
+                        Math.Abs(w.Height-(view==PlayerView.Mini ? 367 : 138))*dpi.DpiScaleY<=0.501;
+                };
+                w.Show();
+                Pump(400);
+                Check(compactLaunch,$"{view} uses saved layout while connecting");
+                Check(w.Setup.IsVisible && !w.Connecting.IsVisible && w.SetupStatus.Text.Length>0,
+                    $"{view} returns to setup on startup failure");
+                w.Close();
+                Check(store.Load().LastView==view,$"Failed auto sign-in preserves {view}");
+            }
+            prefs.LastView=(PlayerView)99;
+            store.Save(prefs);
+            Check(store.Load() is { LastView:PlayerView.Full,Volume:33 },"Unknown view falls back to Full without losing other preferences");
+        }
+        finally { app.Shutdown(); }
+    }
 
     static void WindowTests(LocalStore store)
     {

@@ -11,11 +11,12 @@ dotnet build Tests -c Release --no-restore -p:DebugType=None -p:DebugSymbols=fal
 dotnet run --project Tests -c Release --no-build
 dotnet run --project Tests -c Release --no-build -- --palette
 dotnet run --project Tests -c Release --no-build -- --window
+dotnet run --project Tests -c Release --no-build -- --views
 ```
 
-輸出檔為 `publish/Lilt.exe`，執行時需安裝 .NET 10 Desktop Runtime x64。上列測試以模擬資料驗證播放請求、授權回呼、配色與視窗操作，會在執行目錄產生測試截圖及報告。`--window` 會開啟測試視窗。只測試播放邏輯時可用 `--playback`。請勿將真實帳號、金鑰或本機的 Soloist 檔案加入版本控制。
+輸出檔為 `publish/Lilt.exe`，執行時需安裝 .NET 10 Desktop Runtime x64。上列測試以模擬資料驗證播放請求、授權回呼、配色與視窗操作，會在執行目錄產生測試截圖及報告。`--window` 會開啟測試視窗。`--views` 以獨立設定驗證模式切換、重啟還原與連線失敗時的畫面。只測試播放邏輯時可用 `--playback`。請勿將真實帳號、金鑰或本機的 Soloist 檔案加入版本控制。
 
-The output is a framework-dependent single file in `publish/Lilt.exe`. The tests above use sample data. The window suite opens test windows and captures screenshots. The optional `--device-check` diagnostic uses your signed-in Spotify account and is separate from these tests.
+The output is a framework-dependent single file in `publish/Lilt.exe`. The tests above use sample data. The window suite opens test windows and captures screenshots. Run `--views` to test view persistence across restarts and recovery from a failed connection. The optional `--device-check` diagnostic uses your signed-in Spotify account and is separate from these tests.
 
 - `Lilt/UI`　一般、迷你與超迷你視窗、佈景、控制列及狀態同步
 - `Lilt/Security`　OAuth PKCE、本機回呼、DPAPI 與設定檔

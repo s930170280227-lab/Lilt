@@ -12,13 +12,26 @@ public partial class MainWindow
     Soloist.Build? available;
     string updateNote="";
 
+    bool CanResume => HasGrant && Directory.Exists(store.EngineData) && File.Exists(settings.EnginePath);
+
+    void PrepareResume(object sender,RoutedEventArgs e)
+    {
+        Loaded-=PrepareResume;
+        if (settings.LastView==PlayerView.Full || !Setup.IsVisible || !CanResume) return;
+        // Use the saved size during automatic connection, before the first frame is painted.
+        Setup.Visibility=Visibility.Collapsed;
+        Connecting.Visibility=Visibility.Visible;
+        RestoreView();
+    }
+
     async void FirstLaunch(object? sender,EventArgs e)
     {
         ContentRendered-=FirstLaunch;
         maintenance.Start();
         if (settings.AutoUpdate) await CheckBuild();
-        if (!closed && HasGrant && Directory.Exists(store.EngineData) && File.Exists(settings.EnginePath))
-            await Start(false,true);
+        if (closed) return;
+        if (CanResume) await Start(false,true);
+        else if (Connecting.IsVisible) PrepareSetup();
     }
 
     void ShowBuild()

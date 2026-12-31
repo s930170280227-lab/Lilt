@@ -47,6 +47,7 @@ public partial class MainWindow : Window
         clock.Tick += (_,_) => Advance();
         StartList.IsEnabled=PlaylistLink.IsEnabled=false;
         PrepareSetup();
+        Loaded+=PrepareResume;
         ContentRendered+=FirstLaunch;
         maintenance.Tick+=async (_,_)=>{
             if (settings.AutoUpdate && !busy && soloist.Running && soloist.Expires<=DateTime.Now.AddDays(14))
@@ -134,6 +135,7 @@ public partial class MainWindow : Window
     };
     internal void PrepareSetup()
     {
+        Connecting.Visibility=Visibility.Collapsed;
         if (mini) SetMini(false);
         MiniSwitch.Visibility=Visibility.Collapsed;
         bool grant = HasGrant, saved = Directory.Exists(store.EngineData);
@@ -154,10 +156,11 @@ public partial class MainWindow : Window
     }
     internal void ShowPlayer()
     {
+        Connecting.Visibility=Visibility.Collapsed;
         Player.Visibility=AccountBar.Visibility=MiniSwitch.Visibility=Visibility.Visible;
         Setup.Visibility=Visibility.Collapsed;
-        if (returnToMini) SetMini(true,returnToTiny);
-        returnToTiny=returnToMini=openedFromPlayer=false;
+        RestoreView();
+        openedFromPlayer=false;
         KeyInput.Clear();
         Fade(Player);
     }
@@ -171,8 +174,6 @@ public partial class MainWindow : Window
     {
         HideAppearance();
         openedFromPlayer=true;
-        returnToMini=mini;
-        returnToTiny=tiny;
         PrepareSetup();
         Back.Focus();
     }
@@ -243,6 +244,7 @@ public partial class MainWindow : Window
             var auth=new OAuth(http,store,id);
             if (!HasGrant || force)
             {
+                if (Connecting.IsVisible) PrepareSetup();
                 SetupStatus.Text="請在瀏覽器完成 Spotify 授權，並回到這個視窗。";
                 Connect.Content="取消授權";
                 Client.IsEnabled=Automatic.IsEnabled=Retry.IsEnabled=KeyInput.IsEnabled=BrowseFile.IsEnabled=Logout.IsEnabled=Reauth.IsEnabled=false;
@@ -286,7 +288,7 @@ public partial class MainWindow : Window
         if (MessageBox.Show(this,"要刪除此播放器的本機授權、Soloist 金鑰、配對及快取嗎？","中斷連結",MessageBoxButton.OKCancel)!=MessageBoxResult.OK) return;
         try
         {
-            openedFromPlayer=returnToTiny=returnToMini=false;
+            openedFromPlayer=false;
             EndSession();
             store.Disconnect();
             settings.ClientId="";

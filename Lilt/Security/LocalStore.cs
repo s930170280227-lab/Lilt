@@ -12,6 +12,8 @@ internal sealed class SwatchPalette
     public int Next { get; set; }
 }
 
+internal enum PlayerView { Full=0, Mini=1, Tiny=2 }
+
 internal sealed class Settings
 {
     public string ClientId { get; set; } = "";
@@ -28,6 +30,7 @@ internal sealed class Settings
     public double Width { get; set; } = 1120;
     public double Height { get; set; } = 740;
     public bool Maximized { get; set; }
+    public PlayerView LastView { get; set; } = PlayerView.Full;
     public int Volume { get; set; } = 40;
     public int LastAudibleVolume { get; set; } = 40;
     public string SongOrder { get; set; } = "Added";
@@ -70,6 +73,7 @@ internal sealed class LocalStore
                 && legacy.TryGetInt32(out int old) && old is >=0 and <=210 and not 187)
                 prefs.TransparencyPercent=(int)Math.Round(old*100d/255);
             if (prefs.TransparencyPercent is <0 or >100) prefs.TransparencyPercent=0;
+            if (!Enum.IsDefined(prefs.LastView)) prefs.LastView=PlayerView.Full;
             return prefs;
         }
         catch (JsonException) { return new(); }

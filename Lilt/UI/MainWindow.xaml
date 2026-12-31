@@ -65,6 +65,10 @@
     </Button>
    </StackPanel>
   </Grid>
+  <Border Grid.Row="1" x:Name="Connecting" Visibility="Collapsed" Margin="8,10,8,8"
+          Background="{DynamicResource PopupSurface}" CornerRadius="8">
+   <TextBlock Text="正在連線…" Style="{StaticResource Muted}" HorizontalAlignment="Center"/>
+  </Border>
   <Grid Grid.Row="1" x:Name="Player" Visibility="Collapsed" Margin="8,10,8,8">
    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid>

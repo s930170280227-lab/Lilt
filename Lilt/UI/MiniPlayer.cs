@@ -10,7 +10,7 @@ namespace Lilt;
 
 public partial class MainWindow
 {
-    bool mini, tiny, returnToMini, returnToTiny, normalMaximized;
+    bool mini, tiny, normalMaximized;
     Rect normalBounds;
     DataTemplate normalSong = null!;
 
@@ -39,7 +39,24 @@ public partial class MainWindow
         if (TinyPopup.IsOpen) CloseMiniPanel();
     }
 
-    void ToggleMini(object sender,RoutedEventArgs e) => SetMini(!tiny,mini && !tiny);
+    void ToggleMini(object sender,RoutedEventArgs e) =>
+        SelectView(tiny ? PlayerView.Full : mini ? PlayerView.Tiny : PlayerView.Mini);
+
+    // Only a user choice changes the preference. Setup temporarily needs the full layout.
+    void SelectView(PlayerView view)
+    {
+        settings.LastView=view;
+        RestoreView();
+        try { store.Save(settings); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // ClosingWindow will retry the normal settings save.
+            message="無法儲存視窗模式，關閉時會再試一次。";
+            Status();
+        }
+    }
+
+    void RestoreView() => SetMini(settings.LastView!=PlayerView.Full,settings.LastView==PlayerView.Tiny);
 
     void ChooseView(object sender,MouseButtonEventArgs e)
     {
@@ -59,16 +76,16 @@ public partial class MainWindow
         CloseMiniPanel();
         if (AppearanceOpen) HideAppearance();
         var menu=CreateMenu(MiniSwitch,158,System.Windows.Controls.Primitives.PlacementMode.Bottom);
-        void Add(string title,bool compact,bool strip)
+        void Add(string title,PlayerView view)
         {
             var item=new MenuItem { Header=title,Style=(Style)FindResource("SortOption"),
-                IsChecked=mini==compact && tiny==strip };
-            item.Click+=(_,_)=>SetMini(compact,strip);
+                IsChecked=settings.LastView==view };
+            item.Click+=(_,_)=>SelectView(view);
             menu.Items.Add(item);
         }
-        Add("一般模式",false,false);
-        Add("迷你模式",true,false);
-        Add("超迷你模式",true,true);
+        Add("一般模式",PlayerView.Full);
+        Add("迷你模式",PlayerView.Mini);
+        Add("超迷你模式",PlayerView.Tiny);
         menu.IsOpen=true;
     }
 

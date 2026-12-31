@@ -51,6 +51,12 @@ static partial class Program
                 VerifyLocalStatus(local,enginePath).GetAwaiter().GetResult();
                 return 0;
             }
+            if (args is ["--views"])
+            {
+                ViewRestartTests(local);
+                Console.WriteLine($"Passed {passed} view restart checks");
+                return 0;
+            }
             if (args is ["--window"])
             {
                 WindowTests(local);
