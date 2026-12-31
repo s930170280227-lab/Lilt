@@ -35,11 +35,11 @@ Click the window icon beside **設定** to cycle through Full, Mini and the comp
 
 需要 **Spotify Premium** 和 [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0)。介面為繁體中文。
 
-1. 解壓縮後開啟綠底黑色 L 圖示的 `Lilt.exe`，依[圖解](docs/guide.md)填入自己的 Client ID 和 Soloist API Key。
+1. 解壓縮後開啟 `Lilt.exe`（綠底圖示上有黑色 L 和三道弧線），依[圖解](docs/guide.md)填入自己的 Client ID 和 Soloist API Key。
 2. 按「登入 Spotify」，在瀏覽器完成授權。
 3. 保持 Lilt 開啟，在 Spotify 電腦版的[裝置清單](docs/guide.md#4-在-spotify-配對這台電腦)選一次 **Lilt · 你的電腦名稱**。回到 Lilt，雙擊歌曲開始播放。
 
-Requires Spotify Premium and the .NET 10 Desktop Runtime x64. Look for the black L on a green background. The interface is in Traditional Chinese. [Sign in and pair Lilt once](docs/guide.md#english), then you can close Spotify Desktop.
+Requires Spotify Premium and the .NET 10 Desktop Runtime x64. Look for the green icon with a black L and three curved lines. The interface is in Traditional Chinese. [Sign in and pair Lilt once](docs/guide.md#english), then you can close Spotify Desktop.
 
 > [!NOTE]
 > Lilt 是非官方個人專案，此版未簽章。可[核對 SHA-256](docs/security.md)或[自行建置](docs/build.md)。<br>

@@ -6,7 +6,7 @@
 
 準備一台 Windows x64 電腦、電腦版 Spotify 和自己的 **Spotify Premium** 帳號。請在同一台電腦操作，開發者後台、瀏覽器授權、Soloist 金鑰和 Spotify 桌面程式都用同一個帳號。
 
-解壓縮下載的 ZIP，雙擊綠底黑色 L 圖示的 `Lilt.exe`。如果提示缺少 .NET，請在 [Microsoft 下載頁](https://dotnet.microsoft.com/zh-tw/download/dotnet/10.0) 找到 **.NET Desktop Runtime 10**，安裝 Windows **x64** 版本，再重開 Lilt。
+解壓縮下載的 ZIP，雙擊 `Lilt.exe`（綠底圖示上有黑色 L 和三道弧線）。如果提示缺少 .NET，請在 [Microsoft 下載頁](https://dotnet.microsoft.com/zh-tw/download/dotnet/10.0) 找到 **.NET Desktop Runtime 10**，安裝 Windows **x64** 版本，再重開 Lilt。
 
 ![Lilt 連結畫面。第一欄填 Client ID，第二欄填 Soloist API Key。左邊唱盤下方是配對時要找的裝置名稱。](images/Setup.png)
 
@@ -147,7 +147,7 @@ Lilt 向 Spotify 讀取帳號、個人歌單、已按讚歌曲、封面、播放
 
 ![Sign-in screen with empty Client ID and Soloist API Key fields](images/Setup.png)
 
-1. Extract the Windows ZIP and run `Lilt.exe` (black L on a green background). Install the [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) if prompted. Use the same Premium account throughout.
+1. Extract the Windows ZIP and run `Lilt.exe` (green icon with a black L and three curved lines). Install the [.NET 10 Desktop Runtime x64](https://dotnet.microsoft.com/download/dotnet/10.0) if prompted. Use the same Premium account throughout.
 2. Click **複製 Redirect URI**. In the [Developer Dashboard](https://developer.spotify.com/dashboard), choose **Create app**, add a name and description, and register `http://127.0.0.1:43829/callback` under **Redirect URIs**. Choose Web API if asked. Review the terms and save. If the overview does not show your **Client ID**, open **Settings → Basic Information**. Copy your own ID into the first field. Lilt does not use your Client Secret.
 3. Click **取得金鑰** to open [Spotify Soloist API Key](https://developer.spotify.com/dashboard/soloist). If prompted, [review the terms](images/SoloistTerms.png) and click **Accept** if you agree. Under **Your API key**, click [Generate API Key](images/SoloistGenerate.png). If a key is already present, simply click **Copy** below it. Paste the key into Lilt’s second field and wait for **已就緒**. If the download fails, expand Soloist and click **重試** to retry or **手動選取** to select `soloist.exe` from the extracted [official Windows x64 archive](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates).
 4. Click **登入 Spotify**. Review and approve the permissions in your browser on this PC within four minutes. If Spotify rejects the redirect URI, check the port and path above, including the absence of a trailing slash.
