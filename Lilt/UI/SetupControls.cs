@@ -10,14 +10,11 @@ public partial class MainWindow
     readonly DispatcherTimer maintenance=new() { Interval=TimeSpan.FromHours(3) };
     CancellationTokenSource? download;
     Soloist.Build? available;
-    string updateNote="";
-
-    bool CanResume => HasGrant && Directory.Exists(store.EngineData) && File.Exists(settings.EnginePath);
 
     void PrepareResume(object sender,RoutedEventArgs e)
     {
         Loaded-=PrepareResume;
-        if (settings.LastView==PlayerView.Full || !Setup.IsVisible || !CanResume) return;
+        if (views.Preferred==PlayerView.Full || !Setup.IsVisible || !connection.CanResume) return;
         // Use the saved size during automatic connection, before the first frame is painted.
         Setup.Visibility=Visibility.Collapsed;
         Connecting.Visibility=Visibility.Visible;
@@ -30,7 +27,7 @@ public partial class MainWindow
         maintenance.Start();
         if (settings.AutoUpdate) await CheckBuild();
         if (closed) return;
-        if (CanResume) await Start(false,true);
+        if (connection.CanResume) await Start(false,true);
         else if (Connecting.IsVisible) PrepareSetup();
     }
 
@@ -51,7 +48,7 @@ public partial class MainWindow
         {
             download?.Cancel();
             Retry.Visibility=Visibility.Collapsed;
-            updateNote="";
+            notices.Update="";
             ShowBuild();
         }
         else await CheckBuild();
@@ -88,10 +85,10 @@ public partial class MainWindow
             if (candidate!=available)
             {
                 settings.EnginePath=candidate.Path;
-                if (soloist.Running) updateNote="已備妥 Soloist 新版，重新啟動播放器時會自動套用。";
+                if (soloist.Running) notices.Update="已備妥 Soloist 新版，重新啟動播放器時會自動套用。";
                 available=candidate;
             }
-            else updateNote="";
+            else notices.Update="";
             settings.LastCheck=now;
             store.Save(settings);
             ShowBuild();
@@ -99,13 +96,13 @@ public partial class MainWindow
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { ShowBuild(); }
         catch (Exception ex)
         {
-            updateNote=ex is UserError ? ex.Message : "Soloist 下載或驗證失敗。請重試或手動選取。";
-            EngineFile.Text=updateNote;
-            EngineFile.ToolTip=updateNote;
+            notices.Update=ex is UserError ? ex.Message : "Soloist 下載或驗證失敗。請重試或手動選取。";
+            EngineFile.Text=notices.Update;
+            EngineFile.ToolTip=notices.Update;
             Retry.Visibility=Visibility.Visible;
             EngineOptions.IsExpanded=true;
             if (available!=null && available.Expiry>DateTimeOffset.UtcNow)
-                updateNote="Soloist 更新失敗，仍可使用原版。請至設定重試。";
+                notices.Update="Soloist 更新失敗，仍可使用原版。請至設定重試。";
         }
         finally
         {

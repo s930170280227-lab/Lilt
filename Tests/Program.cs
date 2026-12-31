@@ -63,6 +63,7 @@ static partial class Program
                 Console.WriteLine($"Passed {passed} window checks");
                 return 0;
             }
+            PlayerStateTests(local);
             InstallerTests(local).GetAwaiter().GetResult();
             if (args.Length>0)
             {

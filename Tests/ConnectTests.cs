@@ -52,7 +52,7 @@ static partial class Program
         var song=new Song(4,"y","sample","","",2000,"",true,false,"track");
         var list=new SpotifyApi.Selection(new("chosen","sample",3),[song with {Index=0,Playable=false},song,song with {Index=1,Id="x"}]);
         var playback=PlaybackState.Parse(JsonSerializer.Deserialize<JsonElement>(paused))!;
-        var goal=new MainWindow.PlaybackGoal(true,"y",10);
+        var goal=new PlaybackGoal(true,"y",10);
         var signal=Snapshot("""{"type":"playback_state","is_active":true,"status":"playing","item":{"uri":"spotify:track:y"},"position":{"position_ms":1250}}""");
         var updated=api.ReconcileLocal(playback,null,signal,song);
         Check(goal.Waiting(playback,120) && goal.Matches(updated) && updated?.Progress==1250 && !goal.Waiting(playback,4100),
@@ -60,6 +60,26 @@ static partial class Program
         var remote=PlaybackState.Parse(JsonSerializer.Deserialize<JsonElement>(phonePlaying))!;
         Check(!(goal with {DeviceId="pc"}).Waiting(remote,125),"New active phone supersedes a local song preview");
         Check(api.ReconcileLocal(remote,null,signal,song)==remote,"Local updates cannot replace phone playback");
+        var session=new PlaybackSession();
+        session.Apply(playback);
+        session.Apply(updated,preview:true);
+        Check(session.Current==updated && session.Confirmed==playback,"Preview retains a confirmed state for rollback");
+        Check(PlaybackSession.PreferLocal(playback,signal,2399) && !PlaybackSession.PreferLocal(playback,signal,2400),
+            "Local state overrides a conflicting Web API response only while recent");
+        var version=session.BeginCommand(false,true,"y");
+        Check(!session.TryBeginSync(true) && session.Pending?.SongId=="y","Suspend polling during a command");
+        session.EndCommand();
+        var pending=session.Pending!;
+        Check(session.Resolve(pending,null,pending.Started+899,out _)==TimeSpan.FromMilliseconds(300) &&
+            session.Resolve(pending,null,pending.Started+900,out _)==TimeSpan.FromMilliseconds(750),
+            "Keep the two confirmation polling intervals");
+        Check(session.Resolve(pending,updated,pending.Started+950,out var failed)==null && !failed && session.Pending==null,
+            "Matching response settles a preview");
+        Check(session.TryBeginSync(false) && !session.TryBeginSync(true) && !session.TryBeginSync(true) && session.EndSync() &&
+            session.TryBeginSync(false) && !session.EndSync(),"Coalesce manual refreshes during polling");
+        session.Expect(true,"y");
+        session.Invalidate();
+        Check(session.Revision!=version && session.Pending==null,"Disconnect invalidates outstanding playback requests");
         Check(list.First.Index==4,"Skip unplayable songs in current display order");
         int Attempt()
         {

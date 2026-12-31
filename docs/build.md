@@ -18,10 +18,10 @@ dotnet run --project Tests -c Release --no-build -- --views
 
 The output is a framework-dependent single file in `publish/Lilt.exe`. The tests above use sample data. The window suite opens test windows and captures screenshots. Run `--views` to test view persistence across restarts and recovery from a failed connection. The optional `--device-check` diagnostic uses your signed-in Spotify account and is separate from these tests.
 
-- `Lilt/UI`　一般、迷你與超迷你視窗、佈景、控制列及狀態同步
-- `Lilt/Security`　OAuth PKCE、本機回呼、DPAPI 與設定檔
+- `Lilt/UI`　一般、迷你與超迷你視窗、佈景和控制列。`PlayerViews` 區分目前畫面和上次選擇，`PlayerNotices` 決定訊息的顯示順序。
+- `Lilt/Security`　OAuth PKCE、本機回呼、DPAPI 與設定檔。`ConnectionSetup` 檢查登入和自動重連條件。
 - `Lilt/Spotify`　Web API 與資料模型
-- `Lilt/Playback`　Soloist 下載、數位簽章驗證及本機通訊
+- `Lilt/Playback`　Soloist 下載、數位簽章驗證及本機通訊。`PlaybackSession` 管理預覽、已確認的播放狀態與同步請求。
 - `Tests`　播放、外觀與視窗測試
 
 Spotify 名稱及標誌屬於 Spotify，介面中的署名標誌取自 [Spotify 設計規範](https://developer.spotify.com/personal/documentation/design)。Soloist 由 Spotify 另行提供，請參照[官方下載與更新說明](https://developer.spotify.com/personal/documentation/soloist/reference/downloads-and-updates)。

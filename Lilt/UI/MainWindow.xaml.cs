@@ -16,6 +16,7 @@ public partial class MainWindow : Window
 {
     readonly LocalStore store;
     readonly Settings settings;
+    readonly ConnectionSetup connection;
     readonly Soloist soloist;
     readonly HttpClient http;
     readonly DispatcherTimer poll = new() { Interval=TimeSpan.FromSeconds(5) };
@@ -23,13 +24,15 @@ public partial class MainWindow : Window
     CancellationTokenSource session = new(), selection = new();
     SpotifyApi? api;
     bool busy, closed, loading, cancelRequested;
-    string engineError = "", syncError = "", message = "";
+    readonly PlayerNotices notices=new();
 
     internal MainWindow(LocalStore local,HttpMessageHandler? handler=null)
     {
         http=new(handler ?? new HttpClientHandler { AllowAutoRedirect=false, UseCookies=false }) { Timeout=TimeSpan.FromSeconds(18) };
         store = local;
         settings = store.Load();
+        connection=new(store,settings);
+        views=new(settings);
         soloist = new(store);
         installer = new(store);
         InitializeComponent();
@@ -41,7 +44,7 @@ public partial class MainWindow : Window
         Width = Math.Clamp(settings.Width,MinWidth,Math.Max(MinWidth,SystemParameters.WorkArea.Width));
         Height = Math.Clamp(settings.Height,MinHeight,Math.Max(MinHeight,SystemParameters.WorkArea.Height));
         if (settings.Maximized) WindowState=WindowState.Maximized;
-        soloist.Stopped += error => { engineError = error; poll.Stop(); Apply(null); SetupStatus.Text=error; };
+        soloist.Stopped += error => { notices.EngineError = error; poll.Stop(); Apply(null); SetupStatus.Text=error; };
         soloist.Changed+=LocalChanged;
         poll.Tick += async (_,_) => await Sync();
         clock.Tick += (_,_) => Advance();
@@ -54,7 +57,6 @@ public partial class MainWindow : Window
                 await CheckBuild();
         };
     }
-    bool HasGrant => !string.IsNullOrWhiteSpace(settings.ClientId) && store.Read(settings.ClientId)!=null;
 
     void WindowChanged(object? sender,EventArgs e)
     {
@@ -99,7 +101,7 @@ public partial class MainWindow : Window
     }
     void EndSession()
     {
-        pendingPlayback=null;
+        playback.Invalidate();
         recentArt.Clear();
         session.Cancel();
         selection.Cancel();
@@ -107,7 +109,6 @@ public partial class MainWindow : Window
         poll.Stop();
         StopSliders();
         pendingLocalVolume=null;
-        revision++;
         if (Devices.ContextMenu is { } menu) menu.IsOpen=false;
         if (MiniDevices.ContextMenu is { } miniMenu) miniMenu.IsOpen=false;
         remoteVolume.Clear();
@@ -120,7 +121,7 @@ public partial class MainWindow : Window
         Account.Text=ListName.Text=Count.Text="";
         PlaylistLink.Tag=null;
         Apply(null);
-        engineError=syncError=message="";
+        notices.ClearSession();
     }
 
     static string Explain(Exception error) => error switch
@@ -136,9 +137,9 @@ public partial class MainWindow : Window
     internal void PrepareSetup()
     {
         Connecting.Visibility=Visibility.Collapsed;
-        if (mini) SetMini(false);
+        DisplayView(PlayerView.Full);
         MiniSwitch.Visibility=Visibility.Collapsed;
-        bool grant = HasGrant, saved = Directory.Exists(store.EngineData);
+        bool grant = connection.HasGrant, saved = connection.HasEngineData;
         Setup.Visibility=Visibility.Visible;
         Player.Visibility=AccountBar.Visibility=Visibility.Collapsed;
         Client.Text=settings.ClientId;
@@ -151,7 +152,7 @@ public partial class MainWindow : Window
         Reauth.Visibility=grant ? Visibility.Visible : Visibility.Collapsed;
         SetupTitle.Text=grant ? "連線設定" : "連結 Spotify";
         Connect.Content=grant ? "儲存並重啟播放器" : "登入 Spotify";
-        SetupStatus.Text=engineError;
+        SetupStatus.Text=notices.EngineError;
         Fade(Setup);
     }
     internal void ShowPlayer()
@@ -196,7 +197,7 @@ public partial class MainWindow : Window
             settings.EnginePath=dialog.FileName;
             settings.LastCheck=default;
             available=null;
-            updateNote="";
+            notices.Update="";
             Retry.Visibility=Visibility.Collapsed;
             ShowBuild();
         }
@@ -225,9 +226,7 @@ public partial class MainWindow : Window
         try
         {
             string id=Client.Text.Trim(), key=KeyInput.Password.Trim();
-            if (id.Length==0 || id.Any(char.IsWhiteSpace)) throw new UserError("請貼上開發者後台的 Client ID，請勿使用 Client Secret。");
-            if (!Directory.Exists(store.EngineData) && key=="") throw new UserError("請貼上個人 Soloist API Key。");
-            if (Client.Text.Trim()!=settings.ClientId && HasGrant) throw new UserError("更換 Client ID 前請先中斷連結。");
+            connection.Validate(id,key.Length>0);
             KeyInput.Clear();
             openedFromPlayer=false;
             EndSession();
@@ -238,11 +237,11 @@ public partial class MainWindow : Window
             SetupStatus.Text="正在驗證及啟動 Soloist…";
             await soloist.Start(settings,key,ct);
             installer.RetireOld(settings.EnginePath);
-            if (available?.Version==soloist.Version) updateNote="";
+            if (available?.Version==soloist.Version) notices.Update="";
             key="";
             store.Save(settings);
             var auth=new OAuth(http,store,id);
-            if (!HasGrant || force)
+            if (!connection.HasGrant || force)
             {
                 if (Connecting.IsVisible) PrepareSetup();
                 SetupStatus.Text="請在瀏覽器完成 Spotify 授權，並回到這個視窗。";
@@ -307,7 +306,7 @@ public partial class MainWindow : Window
         if (api==null || loading) return;
         var current=api;
         loading=true;
-        message="";
+        notices.Message="";
         var id=preferred ?? (Library.SelectedItem as Playlist)?.Id;
         try
         {
@@ -321,7 +320,7 @@ public partial class MainWindow : Window
         {
             if (api==current)
             {
-                message=Explain(ex)+"　按左側重新整理。";
+                notices.Message=Explain(ex)+"　按左側重新整理。";
                 Status();
                 Empty.Text="";
             }
@@ -404,9 +403,7 @@ public partial class MainWindow : Window
     }
     void Status()
     {
-        string update=updateNote!="" ? updateNote : soloist.Expires<DateTime.Now.AddDays(10) ?
-            (settings.AutoUpdate ? "Soloist 即將到期，等待官方新版。" : "Soloist 即將到期，請至設定更新。") : "";
-        Notice.Text=new[]{engineError,message,syncError,update}.FirstOrDefault(x=>x.Length>0) ?? "";
+        Notice.Text=notices.Text(soloist.Expires,settings.AutoUpdate,DateTime.Now);
         UpdateNotice();
     }
 }

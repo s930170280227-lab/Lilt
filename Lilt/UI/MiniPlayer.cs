@@ -10,7 +10,10 @@ namespace Lilt;
 
 public partial class MainWindow
 {
-    bool mini, tiny, normalMaximized;
+    readonly PlayerViews views;
+    bool mini => views.Compact;
+    bool tiny => views.Tiny;
+    bool normalMaximized;
     Rect normalBounds;
     DataTemplate normalSong = null!;
 
@@ -40,23 +43,23 @@ public partial class MainWindow
     }
 
     void ToggleMini(object sender,RoutedEventArgs e) =>
-        SelectView(tiny ? PlayerView.Full : mini ? PlayerView.Tiny : PlayerView.Mini);
+        SelectView(views.Next);
 
     // Only a user choice changes the preference. Setup temporarily needs the full layout.
     void SelectView(PlayerView view)
     {
-        settings.LastView=view;
+        views.Choose(view);
         RestoreView();
         try { store.Save(settings); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             // ClosingWindow will retry the normal settings save.
-            message="無法儲存視窗模式，關閉時會再試一次。";
+            notices.Message="無法儲存視窗模式，關閉時會再試一次。";
             Status();
         }
     }
 
-    void RestoreView() => SetMini(settings.LastView!=PlayerView.Full,settings.LastView==PlayerView.Tiny);
+    void RestoreView() => DisplayView(views.Preferred);
 
     void ChooseView(object sender,MouseButtonEventArgs e)
     {
@@ -79,7 +82,7 @@ public partial class MainWindow
         void Add(string title,PlayerView view)
         {
             var item=new MenuItem { Header=title,Style=(Style)FindResource("SortOption"),
-                IsChecked=settings.LastView==view };
+                IsChecked=views.Preferred==view };
             item.Click+=(_,_)=>SelectView(view);
             menu.Items.Add(item);
         }
@@ -120,9 +123,10 @@ public partial class MainWindow
         SetWindowPos(hwnd,IntPtr.Zero,x,y,0,0,noSize|noZOrder|noActivate);
     }
 
-    void SetMini(bool enabled,bool strip=false)
+    void DisplayView(PlayerView view)
     {
-        if (mini==enabled && tiny==strip) return;
+        if (views.Current==view) return;
+        bool enabled=view!=PlayerView.Full;
         if (AppearanceOpen) HideAppearance();
         CloseMiniPanel();
         if (Devices.ContextMenu!=null) Devices.ContextMenu.IsOpen=false;
@@ -151,8 +155,7 @@ public partial class MainWindow
                 AudioPanel.Children.Add(VolumeRow);
             }
         }
-        mini=enabled;
-        tiny=strip;
+        views.Display(view);
         MinWidth=tiny ? 488 : mini ? 430 : 910;
         MinHeight=tiny ? 138 : mini ? 367 : 620;
         Width=mini ? MinWidth : normalBounds.Width;

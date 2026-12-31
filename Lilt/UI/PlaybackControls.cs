@@ -10,22 +10,11 @@ namespace Lilt;
 
 public partial class MainWindow
 {
-    PlaybackState? state,confirmedState;
-    internal sealed record PlaybackGoal(bool Playing,string? SongId,long Started,string? DeviceId=null)
-    {
-        public bool Matches(PlaybackState? value) => value!=null && value.Playing==Playing &&
-            value.Song!=null && (SongId==null || value.Song.Id==SongId);
-        public bool Waiting(PlaybackState? value,long now) => now-Started<3200 && !Matches(value) &&
-            (DeviceId==null || value==null || value.Device.Id==DeviceId);
-    }
-    PlaybackGoal? pendingPlayback;
-    bool syncQueued;
+    readonly PlaybackSession playback=new();
+    PlaybackState? state => playback.Current;
     readonly Stopwatch position = new();
-    bool syncing, updating;
+    bool updating;
     readonly SemaphoreSlim commands=new(1,1);
-    int pendingCommands;
-    bool acting => pendingCommands>0;
-    long revision;
     string? artUrl;
     CancellationTokenSource? pendingArt;
     readonly Queue<(string Url,BitmapImage Image)> recentArt=new();
@@ -39,47 +28,42 @@ public partial class MainWindow
     {
         if (api==null || !LocalVolume || !ControlPane.IsEnabled || snapshot.Status is not ("playing" or "paused")) return;
         var local=api.ReconcileLocal(null,state,snapshot,LocalTrack(snapshot));
-        if (local==null || pendingPlayback?.Waiting(local,Environment.TickCount64)==true) return;
+        if (local==null || playback.Pending?.Waiting(local,Environment.TickCount64)==true) return;
         Apply(local);
     }
 
     async Task Sync(bool requested=false)
     {
         var current=api;
-        if (!soloist.Running || current==null || acting || current.RetryDelay>TimeSpan.Zero) return;
-        if (syncing) { syncQueued|=requested; return; }
-        syncing=true;
-        var version=revision;
+        if (!soloist.Running || current==null || current.RetryDelay>TimeSpan.Zero) return;
+        if (!playback.TryBeginSync(requested)) return;
+        var version=playback.Revision;
         try
         {
             var fresh=await current.State(includeIdle:true);
-            if (api!=current || revision!=version || !soloist.Running) return;
-            if (fresh?.Device.MatchesLocal(settings.Device)==true && message==PairHint) message="";
-            syncError="";
-            if (LocalVolume && soloist.Latest is {Login:Soloist.LoginState.Active} live &&
-                (fresh?.Song==null || (Environment.TickCount64-soloist.LastUpdate<2400 &&
-                (fresh.Song.Id!=live.TrackId || fresh.Playing!=(live.Status=="playing")))))
+            if (api!=current || playback.Revision!=version || !soloist.Running) return;
+            if (fresh?.Device.MatchesLocal(settings.Device)==true && notices.Message==PairHint) notices.Message="";
+            notices.SyncError="";
+            if (LocalVolume && soloist.Latest is { } live &&
+                PlaybackSession.PreferLocal(fresh,live,Environment.TickCount64-soloist.LastUpdate))
             {
                 var offset=live.Status=="playing" ? Math.Max(0,Environment.TickCount64-soloist.LastUpdate) : 0;
                 fresh=current.ReconcileLocal(fresh,state,live with {PositionMs=live.PositionMs+(int)offset},LocalTrack(live));
             }
-            if (pendingPlayback is { } goal)
+            if (playback.Pending is { } goal)
             {
                 if (!goal.Matches(fresh) && (fresh==null || fresh.Device.MatchesLocal(settings.Device)))
                 {
                     var snapshot=await soloist.InspectPlayback(settings.Device,session.Token);
-                    if (api!=current || revision!=version || !soloist.Running) return;
+                    if (api!=current || playback.Revision!=version || !soloist.Running) return;
                     fresh=current.ReconcileLocal(fresh,state,snapshot,LocalTrack(snapshot));
                 }
-                if (goal.Waiting(fresh,Environment.TickCount64))
+                if (playback.Resolve(goal,fresh,Environment.TickCount64,out bool unconfirmed) is { } delay)
                 {
-                    poll.Interval=TimeSpan.FromMilliseconds(Environment.TickCount64-goal.Started<900 ? 300 : 750);
+                    poll.Interval=delay;
                     return;
                 }
-                pendingPlayback=null;
-                if (!goal.Matches(fresh) && fresh?.Playing!=true && goal.Playing &&
-                    (goal.DeviceId==null || fresh?.Device.Id==goal.DeviceId))
-                    message="Spotify 尚未確認播放，請再試一次。";
+                if (unconfirmed) notices.Message="Spotify 尚未確認播放，請再試一次。";
             }
             Apply(fresh);
             if (pendingLocalVolume!=null && LocalVolume && !Pending(Volume))
@@ -88,21 +72,19 @@ public partial class MainWindow
         }
         catch (Exception ex)
         {
-            if (current!=api || revision!=version) return;
-            syncError=Explain(ex);
+            if (current!=api || playback.Revision!=version) return;
+            notices.SyncError=Explain(ex);
             poll.Interval=TimeSpan.FromSeconds(15);
             Status();
         }
         finally
         {
-            syncing=false;
-            if (syncQueued) { syncQueued=false; _=Sync(); }
+            if (playback.EndSync()) _=Sync();
         }
     }
 
     internal void Apply(PlaybackState? value,bool preview=false)
     {
-        if (!preview) confirmedState=value;
         if (state?.Device.Id!=value?.Device.Id)
         {
             wheelRemainder=0;
@@ -110,7 +92,7 @@ public partial class MainWindow
             if (!LocalVolume || (value!=null && !value.Device.MatchesLocal(settings.Device))) CancelEdit(Volume);
         }
         else if (state?.Song?.Id!=value?.Song?.Id) CancelEdit(Seek);
-        state=value;
+        playback.Apply(value,preview);
         updating=true;
         var track=state?.Song;
         Songs.Tag=state?.Playing==true ? track?.Id : null;
@@ -269,12 +251,8 @@ public partial class MainWindow
         var current=api;
         if (current==null || !soloist.Running) return;
         var ct=session.Token;
-        var version=++revision;
-        if (transfer) pendingPlayback=null;
-        if (expectPlaying is bool intent)
-            pendingPlayback=new(intent,songId,Environment.TickCount64,state?.Device.Id);
-        pendingCommands++;
-        message="";
+        var version=playback.BeginCommand(transfer,expectPlaying,songId);
+        notices.Message="";
         bool entered=false,failed=false;
         try
         {
@@ -286,26 +264,25 @@ public partial class MainWindow
         catch (Exception ex)
         {
             failed=true;
-            if (current==api) message=Explain(ex);
+            if (current==api) notices.Message=Explain(ex);
         }
         finally
         {
             if (entered) commands.Release();
-            pendingCommands--;
+            playback.EndCommand();
         }
-        if (current!=api || version!=revision) return;
+        if (current!=api || version!=playback.Revision) return;
         if (failed)
         {
-            pendingPlayback=null;
-            if (state!=confirmedState || songId!=null) Apply(confirmedState);
+            playback.CancelGoal();
+            if (state!=playback.Confirmed || songId!=null) Apply(playback.Confirmed);
         }
-        else if (expectPlaying is bool expected)
-            pendingPlayback=new(expected,songId,Environment.TickCount64,state?.Device.Id);
+        else playback.Expect(expectPlaying,songId);
         Status();
         if (transfer && !failed) return;
         // Accept the next click immediately. Only the final action in a burst needs a state read.
         if (!failed) await Task.Delay(expectPlaying!=null ? 80 : 180);
-        if (current==api && version==revision) await Sync(requested:true);
+        if (current==api && version==playback.Revision) await Sync(requested:true);
     }
 
     string PairHint => $"Soloist 尚未配對。請在電腦版 Spotify 的裝置清單選一次「{settings.Device}」。";
@@ -371,14 +348,14 @@ public partial class MainWindow
     async void StartSong(Song song)
     {
         if (!ControlPane.IsEnabled || Library.SelectedItem is not Playlist p) return;
-        if (!song.Playable) { message="此項目是本機檔案、非歌曲或暫時無法播放。"; Status(); return; }
+        if (!song.Playable) { notices.Message="此項目是本機檔案、非歌曲或暫時無法播放。"; Status(); return; }
         if (Songs.ItemsSource is not IEnumerable<Song> items) return;
         if (tiny) CloseMiniPanel();
         PreviewSong(song,state?.Device);
         await Act(async a=>{
-            if (pendingPlayback?.SongId!=song.Id) return;
+            if (playback.Pending?.SongId!=song.Id) return;
             var id=await Destination(a);
-            if (a!=api || pendingPlayback?.SongId!=song.Id) return;
+            if (a!=api || playback.Pending?.SongId!=song.Id) return;
             if (state==null && a.PreviewDevice(id) is { } d) PreviewSong(song,d);
             await a.Play(id,p,song.Index,items);
         },expectPlaying:true,songId:song.Id);
@@ -387,23 +364,23 @@ public partial class MainWindow
     async Task StartOrResume(SpotifyApi current)
     {
         var ct=session.Token;
-        var request=revision;
+        var request=playback.Revision;
         var selected=Library.SelectedItem as Playlist;
-        message="正在確認播放狀態…";
+        notices.Message="正在確認播放狀態…";
         Status();
         try
         {
             await current.Resume(()=>ActivateLocal(current),()=>soloist.InspectPlayback(settings.Device,ct),async ()=>{
                 await initialLists.WaitAsync(TimeSpan.FromSeconds(10),ct);
                 await songLoad.WaitAsync(TimeSpan.FromSeconds(10),ct);
-                if (api!=current || request!=revision || Library.SelectedItem is not Playlist list ||
+                if (api!=current || request!=playback.Revision || Library.SelectedItem is not Playlist list ||
                     (selected!=null && selected.Id!=list.Id) || Songs.ItemsSource is not List<Song> rows)
                     throw new UserError("請先選擇已載入的歌單。");
                 return new(list,rows);
             },()=>LocalToggle(true,ct));
         }
         catch (TimeoutException) { throw new UserError("歌單仍在載入，請稍後再試。"); }
-        finally { if (api==current && message=="正在確認播放狀態…") message=""; }
+        finally { if (api==current && notices.Message=="正在確認播放狀態…") notices.Message=""; }
     }
     async Task<bool> LocalToggle(bool play,CancellationToken ct) =>
         await soloist.TryTransport(play ? "play" : "pause",ct) || await soloist.TogglePlayback(settings.Device,play,ct);
@@ -439,7 +416,7 @@ public partial class MainWindow
         }
         else if (sender==Next || sender==Previous)
         {
-            pendingPlayback=null;
+            playback.CancelGoal();
             await Act(async a=>{
                 if (current.Device.MatchesLocal(settings.Device) &&
                     await soloist.TryTransport(sender==Next ? "skip_next" : "skip_prev",session.Token)) return;
@@ -472,7 +449,7 @@ public partial class MainWindow
         if (applied && current==api && pendingLocalVolume==level && LocalVolume)
         {
             pendingLocalVolume=null;
-            if (state!=null) state=state with {Device=state.Device with {Volume=level}};
+            playback.SetVolume(level);
         }
     }
 
@@ -494,13 +471,13 @@ public partial class MainWindow
         var id=state?.Device.Id;
         edits[slider]=timer;
         timer.Tick+=async (_,_)=>{
-            if (slider.IsMouseCaptureWithin || acting) return;
+            if (slider.IsMouseCaptureWithin || playback.Acting) return;
             timer.Stop();
             int number=(int)Math.Round(e.NewValue);
             if (local && LocalVolume && api is { } current)
             {
                 try { await SendLocalVolume(current); }
-                catch (Exception ex) { if (current==api) { message=Explain(ex); Status(); } }
+                catch (Exception ex) { if (current==api) { notices.Message=Explain(ex); Status(); } }
             }
             else if (!local && id!=null && state?.Device.Id==id)
             {

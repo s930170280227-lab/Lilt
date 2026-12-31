@@ -56,7 +56,7 @@ public partial class MainWindow
         {
             if (current!=api || !menu.IsOpen) return;
             menu.IsOpen=false;
-            message=Explain(ex);
+            notices.Message=Explain(ex);
             Status();
         }
     }
@@ -118,7 +118,7 @@ public partial class MainWindow
             await Act(async current=>{
                 var confirmed=await current.Transfer(selected,()=>ActivateLocal(current));
                 if (current!=api) return;
-                syncError="";
+                notices.SyncError="";
                 Apply(confirmed);
             },transfer:true);
         }
