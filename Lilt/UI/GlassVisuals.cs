@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
@@ -14,6 +15,73 @@ public partial class MainWindow
     {
         bool square=WindowState==WindowState.Maximized;
         CanvasRoot.Clip=square ? null : new RectangleGeometry(new Rect(CanvasRoot.RenderSize),12,12);
+    }
+}
+
+// Draw only the surface. Applying a bitmap effect to the whole pane also
+// rasterizes its text, scrolling lists and the moving playback indicator.
+public sealed class GlassPane : Border
+{
+    static readonly LinearGradientBrush Reflection=new()
+    {
+        StartPoint=new Point(0,0),EndPoint=new Point(1,.65),
+        GradientStops={
+            new(Color.FromArgb(31,218,255,253),0),
+            new(Color.FromArgb(8,245,255,255),.35),
+            new(Color.FromArgb(0,245,255,255),.55),
+            new(Color.FromArgb(16,177,205,255),1)
+        }
+    };
+    static readonly Pen Edge=new(new LinearGradientBrush(
+        Color.FromArgb(105,255,255,255),Color.FromArgb(24,214,238,255),90),1);
+    // Concentric strokes leave the pane interior transparent. A darker lower
+    // edge gives the shadow direction without gaps between strokes at high DPI.
+    static readonly Pen[] Shadow=new byte[]{65,51,37,24,14,7,3}
+        .Select(alpha=>new Pen(new LinearGradientBrush(
+            Color.FromArgb((byte)(alpha/5),0,10,30),Color.FromArgb(alpha,0,10,30),90),1)).ToArray();
+
+    static GlassPane()
+    {
+        Reflection.Freeze();
+        Edge.Freeze();
+        foreach (var pen in Shadow) pen.Freeze();
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        if (SystemParameters.HighContrast || ActualWidth<2 || ActualHeight<2)
+        {
+            base.OnRender(dc);
+            return;
+        }
+        var bounds=new Rect(RenderSize);
+        var corners=CornerRadius;
+        double radius=Math.Max(corners.TopLeft,corners.TopRight);
+        // Maximized panes have a square edge flush with the window.
+        bool squareEdge=corners!=new CornerRadius(radius);
+        if (squareEdge)
+        {
+            double left=corners.TopLeft==0 ? 0 : Shadow.Length;
+            double right=corners.TopRight==0 ? 0 : Shadow.Length;
+            double bottom=corners.BottomLeft==0 && corners.BottomRight==0 ? 0 : Shadow.Length;
+            var clip=new Rect(-left,-Shadow.Length,ActualWidth+left+right,ActualHeight+Shadow.Length+bottom);
+            if (left==0) { bounds.X-=radius; bounds.Width+=radius; }
+            if (right==0) bounds.Width+=radius;
+            if (bottom==0) bounds.Height+=radius;
+            dc.PushClip(new RectangleGeometry(clip));
+        }
+        for (int i=0;i<Shadow.Length;i++)
+        {
+            var outline=bounds;
+            double spread=i+.5;
+            outline.Inflate(spread,spread);
+            dc.DrawRoundedRectangle(null,Shadow[i],outline,radius+spread,radius+spread);
+        }
+        base.OnRender(dc);
+        bounds.Inflate(-.5,-.5);
+        radius=Math.Max(0,radius-.5);
+        dc.DrawRoundedRectangle(Reflection,Edge,bounds,radius,radius);
+        if (squareEdge) dc.Pop();
     }
 }
 

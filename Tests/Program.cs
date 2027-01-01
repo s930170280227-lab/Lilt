@@ -333,10 +333,13 @@ static partial class Program
         if (w.Glass.IsEnabled && !SystemParameters.HighContrast)
         {
             Check(w.Glass.Value==0 && w.GlassLabel.Text=="0%" && ((SolidColorBrush)panel.Background).Color.A==255,"Old 187 becomes opaque 0%");
+            Check(w.GlassLight.Opacity>0 && !w.GlassLight.IsHitTestVisible &&
+                ((SolidColorBrush)w.SongPane.Background).Color.A<255,"Glass light shows through the panes without intercepting input");
             Check(w.Glass.Minimum==0 && w.Glass.Maximum==100 && w.Glass.TickFrequency==1,"0 to 100 percent in whole steps");
             w.Glass.Value=100;
             Check(w.GlassLabel.Text=="100%" && ((SolidColorBrush)panel.Background).Color.A==0 && ((SolidColorBrush)w.InputSurface.Background).Color.A>0 && ((SolidColorBrush)w.SongPane.Background).Color.A>=170,"Clear tint keeps input layer and visible panels");
             Check(((SolidColorBrush)w.TitleTint.Background).Color.A==255,"Title bar remains opaque");
+            Check(w.GlassLight.Opacity==0,"The backdrop light clears at maximum transparency");
             w.Glass.Value=50;
             Check(w.GlassLabel.Text=="50%" && ((SolidColorBrush)panel.Background).Color.A==128,"50% midpoint");
             w.Hex.Text="abc123";

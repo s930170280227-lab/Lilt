@@ -14,8 +14,26 @@
  </Window.Resources>
  <Grid x:Name="CanvasRoot" SizeChanged="WindowSurfaceChanged" Background="#2EEFFAF9" PreviewMouseDown="AppearanceMouseDown">
   <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition/></Grid.RowDefinitions>
+  <Grid x:Name="GlassLight" Grid.RowSpan="2" IsHitTestVisible="False">
+   <Grid.Background>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.7">
+     <GradientStop Color="#8838BDAF" Offset="0"/>
+     <GradientStop Color="#307CD7D3" Offset=".34"/>
+     <GradientStop Color="#66899FE0" Offset=".79"/>
+     <GradientStop Color="#4269C9D2" Offset="1"/>
+    </LinearGradientBrush>
+   </Grid.Background>
+   <Rectangle>
+    <Rectangle.Fill>
+     <RadialGradientBrush Center=".05,1" GradientOrigin=".05,1" RadiusX=".66" RadiusY=".86">
+      <GradientStop Color="#753B91C2" Offset="0"/>
+      <GradientStop Color="#003B91C2" Offset="1"/>
+     </RadialGradientBrush>
+    </Rectangle.Fill>
+   </Rectangle>
+  </Grid>
   <Border Grid.RowSpan="2" x:Name="InputSurface" Background="#01000000"/>
-  <Border Grid.Row="0" x:Name="TitleTint" Margin="8,6,8,0" CornerRadius="8" Background="{DynamicResource PopupSurface}"/>
+  <local:GlassPane Grid.Row="0" x:Name="TitleTint" Margin="8,6,8,0" CornerRadius="8" Background="{DynamicResource PopupSurface}"/>
   <Grid x:Name="TitleContents" Margin="23,6,12,0">
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
     <Path Stroke="{DynamicResource Teal}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2 10 V16 M8 3 V22 M14 7 V18 M20 1 V14" VerticalAlignment="Center" Margin="2,0,11,0"/>
@@ -65,15 +83,15 @@
     </Button>
    </StackPanel>
   </Grid>
-  <Border Grid.Row="1" x:Name="Connecting" Visibility="Collapsed" Margin="8,10,8,8"
+  <local:GlassPane Grid.Row="1" x:Name="Connecting" Visibility="Collapsed" Margin="8,10,8,8"
           Background="{DynamicResource PopupSurface}" CornerRadius="8">
    <TextBlock Text="正在連線…" Style="{StaticResource Muted}" HorizontalAlignment="Center"/>
-  </Border>
+  </local:GlassPane>
   <Grid Grid.Row="1" x:Name="Player" Visibility="Collapsed" Margin="8,10,8,8">
    <Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition x:Name="LibraryWidth" Width="236"/><ColumnDefinition x:Name="LibraryGap" Width="10"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <Border x:Name="LibraryTint" CornerRadius="8"/>
+    <local:GlassPane x:Name="LibraryTint" CornerRadius="8"/>
     <Grid x:Name="LibraryPanel" Margin="8,5,10,5">
      <Grid.RowDefinitions><RowDefinition Height="56"/><RowDefinition/><RowDefinition Height="52"/></Grid.RowDefinitions>
      <DockPanel Margin="10,0,4,0">
@@ -99,7 +117,7 @@
       <Image x:Name="Attribution" Source="Spotify_Full_Logo_RGB_Black.png" Width="85" RenderOptions.BitmapScalingMode="HighQuality"/>
      </Button>
     </Grid>
-    <Border x:Name="SongPane" Grid.Column="2" CornerRadius="8" Padding="16,6,14,6">
+    <local:GlassPane x:Name="SongPane" Grid.Column="2" CornerRadius="8" Padding="16,6,14,6">
      <Grid>
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
       <DockPanel x:Name="SongHeader" Height="76" Margin="12,0,12,0">
@@ -161,9 +179,9 @@
        <Button x:Name="GrantLibrary" Visibility="Collapsed" Style="{StaticResource Link}" Content="重新授權" Click="GrantLikedAccess" HorizontalAlignment="Center" Margin="0,8,0,0"/>
       </StackPanel>
      </Grid>
-    </Border>
+    </local:GlassPane>
    </Grid>
-   <Border x:Name="ControlPane" Grid.Row="1" Margin="0,10,0,0" CornerRadius="8" Padding="14,7">
+   <local:GlassPane x:Name="ControlPane" Grid.Row="1" Margin="0,10,0,0" CornerRadius="8" Padding="14,7">
     <DockPanel>
     <TextBlock x:Name="Notice" DockPanel.Dock="Top" Margin="3,0,3,7" FontSize="13" Foreground="{DynamicResource Dark}" TextWrapping="Wrap" Visibility="Collapsed"/>
     <Grid>
@@ -245,7 +263,7 @@
      </StackPanel>
     </Grid>
     </DockPanel>
-   </Border>
+   </local:GlassPane>
    <Grid x:Name="MiniOverlay" Margin="0,-6,0,-6" Visibility="Collapsed" Background="Transparent" MouseLeftButtonDown="DismissMiniPanel">
     <Border x:Name="ListFlyout" Style="{StaticResource MiniPanel}" Width="228" Height="225" HorizontalAlignment="Left" Padding="8,4,8,3">
      <Grid>
@@ -299,7 +317,7 @@
     <Border x:Name="VolumeFlyout" Style="{StaticResource MiniPanel}" Width="234" Height="66" HorizontalAlignment="Right" Padding="5,0"/>
    </Grid>
   </Grid>
-  <Border x:Name="Setup" Margin="24,12,24,36" MaxWidth="808" Grid.Row="1" VerticalAlignment="Center" CornerRadius="12" Background="#80FFFFFF" BorderThickness="1" BorderBrush="{DynamicResource Line}">
+  <local:GlassPane x:Name="Setup" Margin="24,12,24,36" MaxWidth="808" Grid.Row="1" VerticalAlignment="Center" CornerRadius="12" Background="#80FFFFFF" BorderThickness="1" BorderBrush="{DynamicResource Line}">
    <Grid>
     <Grid.ColumnDefinitions><ColumnDefinition Width="292"/><ColumnDefinition/></Grid.ColumnDefinitions>
     <Border CornerRadius="11,0,0,11" Background="{DynamicResource Side}" Padding="26,22">
@@ -340,7 +358,7 @@
      </StackPanel>
     </ScrollViewer>
    </Grid>
-  </Border>
+  </local:GlassPane>
   <Popup x:Name="TinyPopup" PlacementTarget="{Binding ElementName=CanvasRoot}" Placement="Bottom" AllowsTransparency="True" StaysOpen="True">
    <Border x:Name="TinyHost" Padding="8,8,8,12" KeyboardNavigation.TabNavigation="Cycle" PreviewKeyDown="WindowShortcut"
            TextElement.Foreground="{DynamicResource Ink}" TextElement.FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft JhengHei UI" TextElement.FontSize="14"/>
