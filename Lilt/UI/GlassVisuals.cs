@@ -4,6 +4,8 @@ using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Effects;
+using System.Windows.Media.Imaging;
 
 namespace Lilt;
 
@@ -22,23 +24,58 @@ public partial class MainWindow
 // rasterizes its text, scrolling lists and the moving playback indicator.
 public sealed class GlassPane : Border
 {
+    // Blur the colored light once at a fixed resolution. Resizing, scrolling
+    // and changing transparency only scale or blend the frozen texture.
+    public static ImageBrush FrostedLight { get; }=CreateLight();
+    static ImageBrush CreateLight()
+    {
+        var light=new DrawingVisual { Effect=new BlurEffect { Radius=36, KernelType=KernelType.Gaussian } };
+        using (var dc=light.RenderOpen())
+        {
+            dc.DrawRectangle(new LinearGradientBrush(Color.FromRgb(77,176,180),Color.FromRgb(88,133,191),30),
+                null,new Rect(-40,-40,400,290));
+            void Glow(byte r,byte g,byte b,double x,double y,double rx,double ry) =>
+                dc.DrawEllipse(new SolidColorBrush(Color.FromRgb(r,g,b)),null,new Point(x,y),rx,ry);
+            Glow(65,208,183,26,27,72,62);
+            Glow(173,169,236,279,38,79,88);
+            Glow(191,242,246,111,72,59,40);
+            Glow(64,147,207,61,195,86,77);
+            Glow(73,202,194,294,192,85,58);
+            Glow(161,210,241,193,171,42,50);
+        }
+        var bitmap=new RenderTargetBitmap(320,210,96,96,PixelFormats.Pbgra32);
+        bitmap.Render(light);
+        var brush=new ImageBrush(bitmap);
+        brush.Freeze();
+        return brush;
+    }
+
     static readonly LinearGradientBrush Reflection=new()
     {
-        StartPoint=new Point(0,0),EndPoint=new Point(1,.65),
+        StartPoint=new Point(0,0),EndPoint=new Point(1,.48),
         GradientStops={
-            new(Color.FromArgb(31,218,255,253),0),
-            new(Color.FromArgb(8,245,255,255),.35),
-            new(Color.FromArgb(0,245,255,255),.55),
-            new(Color.FromArgb(16,177,205,255),1)
+            new(Color.FromArgb(53,231,255,254),0),
+            new(Color.FromArgb(14,244,255,255),.25),
+            new(Color.FromArgb(27,244,255,255),.36),
+            new(Color.FromArgb(3,244,255,255),.49),
+            new(Color.FromArgb(0,244,255,255),.7),
+            new(Color.FromArgb(30,203,229,255),1)
         }
     };
-    static readonly Pen Edge=new(new LinearGradientBrush(
-        Color.FromArgb(105,255,255,255),Color.FromArgb(24,214,238,255),90),1);
+    static readonly Pen Edge=new(new LinearGradientBrush {
+        StartPoint=new Point(0,0),EndPoint=new Point(.12,1),
+        GradientStops={
+            new(Color.FromArgb(198,255,255,255),0),
+            new(Color.FromArgb(94,238,254,255),.26),
+            new(Color.FromArgb(38,209,236,255),.73),
+            new(Color.FromArgb(80,231,249,255),1)
+        }
+    },1);
     // Concentric strokes leave the pane interior transparent. A darker lower
     // edge gives the shadow direction without gaps between strokes at high DPI.
-    static readonly Pen[] Shadow=new byte[]{65,51,37,24,14,7,3}
+    static readonly Pen[] Shadow=new byte[]{106,87,65,45,29,16,8,3}
         .Select(alpha=>new Pen(new LinearGradientBrush(
-            Color.FromArgb((byte)(alpha/5),0,10,30),Color.FromArgb(alpha,0,10,30),90),1)).ToArray();
+            Color.FromArgb((byte)(alpha/8),2,14,34),Color.FromArgb(alpha,2,14,34),90),1)).ToArray();
 
     static GlassPane()
     {

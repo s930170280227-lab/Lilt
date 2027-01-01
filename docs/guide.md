@@ -1,4 +1,4 @@
-# Lilt 1.8.4 使用說明
+# Lilt 1.8.5 使用說明
 
 [首次登入](#首次登入) · [播放與外觀](#播放與外觀) · [常見問題](#常見問題) · [資料與解除連結](#資料與解除連結) · [English](#english)
 
@@ -120,7 +120,7 @@ http://127.0.0.1:43829/callback
 - **播放**　一般模式雙擊歌曲。迷你模式預設顯示五首，按 ☰ 換歌單。兩種小視窗都能單擊歌曲播放，也可以選取後按 Enter。底部可切換順序、歌單循環和隨機播放。
 - **[歌曲排序](images/MiniTrackOrder.png)**　一般模式按「播放歌單」旁的排序鍵，迷你模式按 ☰ 旁的 ⇅，超迷你模式按右欄上方的 ⇅。預設按新增日期由新到舊，再選同一欄可反向。重新點歌後，接下來的歌曲會依新順序播放。Spotify 上的歌單順序不會改變。
 - **音量與裝置**　右下角的喇叭可調整音量，旁邊的裝置選單可以切換手機與電腦。部分手機需用實體音量鍵。
-- **外觀**　按齒輪或 Ctrl + 逗號調整背景色、深淺模式與透明度。三種視窗共用設定。透明度為 0% 時就能看到玻璃光澤與面板陰影。拉到 100% 時，面板之間會透出桌面，標題列仍維持不透明。
+- **外觀**　按齒輪或 Ctrl + 逗號調整背景色、深淺模式與透明度。三種視窗共用設定。預設 0% 時毛玻璃效果最明顯。Lilt 只模糊自己的背景色塊，文字和圖示保持清晰。拉到 100% 時，面板之間會透出原本的桌面，標題列仍維持不透明。
 - **離開帳號設定**　按「返回播放器」或 Esc 即可返回，不會重啟播放器。
 
 ## 常見問題
@@ -161,7 +161,7 @@ Lilt remembers the last view you chose. For example, if you close the compact ba
 
 - **Full** — Double-click a track, or select one and press Enter.
 - **Mini** — Scroll the five-track list and click once to play. Use ☰ to change playlists.
-- **Compact bar** — Open ☰, choose a playlist on the left, then click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar. The panel closes when you choose a playable track. Press Esc or click outside to dismiss it without playing. Use ⇅ above the right column to sort songs. Hover over ⓘ beside Lilt to read a status message. The controls stay in place even when a message spans several lines. All three views share sorting and appearance settings. Open **設定** (Ctrl + comma) to change the color, theme or transparency. At 0% the glass highlights and shadows sit over a solid background. At 100% the desktop shows through the gaps while the title bar stays opaque.
+- **Compact bar** — Open ☰, choose a playlist on the left, then click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar. The panel closes when you choose a playable track. Press Esc or click outside to dismiss it without playing. Use ⇅ above the right column to sort songs. Hover over ⓘ beside Lilt to read a status message. The controls stay in place even when a message spans several lines. All three views share sorting and appearance settings. Open **設定** (Ctrl + comma) to change the color, theme or transparency. The frost is strongest at 0%. Lilt blurs its own background colors, keeping text and icons sharp. At 100% the desktop shows through the gaps without blur and the title bar stays opaque.
 
 **Dashboard screenshots** · [Create app](images/SpotifyCreateApp.png) → [Open Settings](images/SpotifyAppHome.png) → [Copy Client ID](images/SpotifyAppSettings.png). Spotify’s screenshots show sample values. Use the Lilt redirect URI above and your own Client ID.
 

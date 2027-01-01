@@ -196,13 +196,16 @@
    <ControlTemplate TargetType="Button">
     <Grid Background="Transparent">
      <Grid x:Name="KeyFaceArea">
-     <Border x:Name="Lift" Style="{StaticResource KeyShape}" Background="#20051826" Margin="0,1,0,-1"/>
+     <Border x:Name="Lift" Style="{StaticResource KeyShape}" Background="#60051F35" Margin="0,2,0,-2" IsHitTestVisible="False">
+      <Border.Effect><BlurEffect Radius="4"/></Border.Effect>
+     </Border>
      <Border Style="{StaticResource KeyShape}" Background="{DynamicResource KeyFace}"/>
      <Border Style="{StaticResource KeyShape}" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1"/>
      <Border x:Name="Light" Style="{StaticResource KeyShape}" BorderBrush="{DynamicResource KeyHighlight}" Margin="1" BorderThickness="0,1,0,0">
       <Border.Background>
        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-        <GradientStop Offset="0" Color="#0CFFFFFF"/><GradientStop Offset="1" Color="#0D002737"/>
+        <GradientStop Offset="0" Color="#3AFFFFFF"/><GradientStop Offset=".44" Color="#05FFFFFF"/>
+        <GradientStop Offset="1" Color="#19002737"/>
        </LinearGradientBrush>
       </Border.Background>
      </Border>
@@ -225,7 +228,9 @@
       <Setter TargetName="Symbol" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX=".75" ScaleY=".75"/></Setter.Value></Setter>
      </Trigger>
      <Trigger Property="Tag" Value="Primary">
-      <Setter TargetName="Lift" Property="Background" Value="#6900514D"/>
+      <Setter TargetName="Lift" Property="Background" Value="#AB003E43"/>
+      <Setter TargetName="Lift" Property="Margin" Value="0,3,0,-3"/>
+      <Setter TargetName="Lift" Property="Effect"><Setter.Value><BlurEffect Radius="6"/></Setter.Value></Setter>
       <Setter TargetName="Light" Property="BorderBrush" Value="#64D4FFF8"/>
       <Setter TargetName="Over" Property="Background" Value="#18FFFFFF"/>
       <Setter Property="BorderBrush" Value="#22003C41"/>
@@ -277,7 +282,11 @@
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
    <Grid Background="Transparent">
     <Border x:Name="Highlight" CornerRadius="6" Background="{DynamicResource RowHover}" Opacity="0"/>
-    <Border x:Name="Tile" CornerRadius="6" Background="Transparent" Padding="{TemplateBinding Padding}"><ContentPresenter/></Border>
+    <Border x:Name="Tile" CornerRadius="6" IsHitTestVisible="False" Background="{DynamicResource RowSelected}"
+            Visibility="{Binding Visibility,ElementName=Selection}" BorderThickness="1" BorderBrush="{DynamicResource KeyHighlight}">
+     <Border.Effect><DropShadowEffect Color="#00162E" Direction="270" BlurRadius="5" ShadowDepth="1.5" Opacity=".24"/></Border.Effect>
+    </Border>
+    <ContentPresenter Margin="{TemplateBinding Padding}"/>
     <Border x:Name="Selection" Background="{DynamicResource RowAccent}" Width="3" Height="22" CornerRadius="1.5" HorizontalAlignment="Left" Visibility="Collapsed"/>
     <Border x:Name="Focus" CornerRadius="6" BorderThickness="1" BorderBrush="{DynamicResource RowAccent}" Visibility="Collapsed"/>
    </Grid>
@@ -287,15 +296,13 @@
      <Trigger.ExitActions><BeginStoryboard><Storyboard><DoubleAnimation Storyboard.TargetName="Highlight" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12"/></Storyboard></BeginStoryboard></Trigger.ExitActions>
     </Trigger>
     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Focus" Property="Visibility" Value="Visible"/></Trigger>
-    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Selection" Property="Visibility" Value="Visible"/><Setter TargetName="Tile" Property="Background" Value="{DynamicResource RowSelected}"/><Setter Property="Foreground" Value="{DynamicResource RowAccent}"/></Trigger>
+    <Trigger Property="IsSelected" Value="True"><Setter TargetName="Selection" Property="Visibility" Value="Visible"/><Setter Property="Foreground" Value="{DynamicResource RowAccent}"/></Trigger>
     <Trigger Property="Tag" Value="MiniSong">
      <Setter TargetName="Selection" Property="Visibility" Value="Collapsed"/>
-     <Setter TargetName="Tile" Property="Background" Value="Transparent"/>
      <Setter Property="Foreground" Value="{DynamicResource Ink}"/>
     </Trigger>
     <Trigger Property="Tag" Value="Playing">
      <Setter TargetName="Selection" Property="Visibility" Value="Visible"/>
-     <Setter TargetName="Tile" Property="Background" Value="{DynamicResource RowSelected}"/>
      <Setter Property="Foreground" Value="{DynamicResource RowAccent}"/>
     </Trigger>
    </ControlTemplate.Triggers>

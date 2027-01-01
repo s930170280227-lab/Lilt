@@ -312,26 +312,26 @@ public partial class MainWindow
         // Let custom tints dominate and fade the light with the backdrop, down to clear glass.
         bool dark=settings.DarkMode;
         bool neutral=Tint.Equals(dark ? DefaultNight : DefaultTint,StringComparison.OrdinalIgnoreCase);
-        double light=neutral ? (dark ? .24 : .82) : (dark ? .12 : .24);
+        double light=neutral ? (dark ? .19 : .78) : (dark ? .10 : .27);
         double previous=GlassLight.Opacity;
         GlassLight.BeginAnimation(OpacityProperty,null);
         GlassLight.Opacity=SystemParameters.HighContrast ? 0 : light*(100-percent)/100;
         if (duration>TimeSpan.Zero && previous!=GlassLight.Opacity)
             GlassLight.BeginAnimation(OpacityProperty,new DoubleAnimation(previous,GlassLight.Opacity,duration)
                 { EasingFunction=Ease,FillBehavior=FillBehavior.Stop });
-        Color paper=dark ? Rgb("#1B334B") : Colors.White;
+        Color paper=dark ? Rgb("#142943") : Colors.White;
         Color surface(double tint,byte opacity)
         {
             if (SystemParameters.HighContrast) return paper;
             byte Tone(byte x,byte y) => (byte)Math.Round(x+(y-x)*tint);
             return Color.FromArgb(opacity,Tone(paper.R,color.R),Tone(paper.G,color.G),Tone(paper.B,color.B));
         }
-        TitleTint.Background=Transition(TitleTint.Background,surface(.22,255),duration);
+        TitleTint.Background=Transition(TitleTint.Background,surface(.17,255),duration);
         // The caption stays opaque. Increase coverage over a visible desktop for legibility.
-        byte coverage=neutral ? (byte)Math.Round(182+.36*percent) : (byte)218;
+        byte coverage=(byte)Math.Round(218-(neutral ? 56 : 15)*(1-percent/100d));
         LibraryTint.Background=SongPane.Background=ControlPane.Background=
-            Transition(SongPane.Background,surface(.22,coverage),duration);
-        Setup.Background=Transition(Setup.Background,surface(.05,226),duration);
+            Transition(SongPane.Background,surface(.17,coverage),duration);
+        Setup.Background=Transition(Setup.Background,surface(.05,214),duration);
         var rows=RowColors(color,settings.DarkMode);
         void RowBrush(string key,Color target,string fallback)
         {

@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.4/Lilt-1.8.4-Windows-x64.zip">下載 Windows x64 · Download v1.8.4</a></strong>
-  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.4/Lilt-1.8.4-Windows-x64.zip.sha256">SHA-256</a>
+  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.5/Lilt-1.8.5-Windows-x64.zip">下載 Windows x64 · Download v1.8.5</a></strong>
+  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.5/Lilt-1.8.5-Windows-x64.zip.sha256">SHA-256</a>
   · <a href="docs/guide.md">首次登入圖解</a>
   · <a href="docs/guide.md#english">English guide</a>
   · <a href="docs/security.md">驗證下載檔 · Verify</a>
@@ -19,13 +19,13 @@
 
 ### 一顆按鈕，三種視窗 · Three views, one button
 
-按「設定」左邊的小視窗圖示，依序切換 **一般 → 迷你 → 超迷你 → 一般**。也可以在同一顆按鈕上按右鍵，直接選擇模式。三種模式都使用帶有柔光的玻璃背景，歌單和播放列下方有淡淡的陰影。切換時保留播放、排序和配色。下次開啟 Lilt 時，播放器會回到上次選的模式。
+按「設定」左邊的小視窗圖示，依序切換 **一般 → 迷你 → 超迷你 → 一般**。也可以在同一顆按鈕上按右鍵，直接選擇模式。三種模式都用柔焦色塊襯出毛玻璃質感。歌單、選取的歌曲與播放鍵各有一層陰影。切換時保留播放、排序和配色。下次開啟 Lilt 時，播放器會回到上次選的模式。
 
 <p align="center"><img src="docs/images/TinyLight.png" width="488" alt="超迷你模式，左側顯示藍色公路和歌手季晴，右側可調音量和切換裝置"></p>
 
 **超迷你模式**　按左側 ☰，在左欄挑歌單、右欄點歌。播放後面板自動收起。狀態訊息會顯示在 Lilt 旁的 ⓘ，移上滑鼠即可閱讀。[查看選歌畫面](docs/guide.md#播放與外觀)
 
-Click the window icon beside **設定** to cycle through Full, Mini and the compact bar. Right-click it to jump to any view. All three views use a tinted glass background with soft shadows under the panels. Lilt remembers your last view when you reopen it. In the bar, open **☰**, choose a playlist on the left and click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar.
+Click the window icon beside **設定** to cycle through Full, Mini and the compact bar. Right-click it to jump to any view. All three views use a frosted glass background. Soft shadows lift the playlist, active row and playback buttons above it. Lilt remembers your last view when you reopen it. In the bar, open **☰**, choose a playlist on the left and click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar.
 
 首次配對後，關掉 Spotify 電腦版也能用 Lilt 播放。想換到手機聽，從右下角的 Spotify Connect 選擇裝置即可。
 

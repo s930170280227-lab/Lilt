@@ -14,24 +14,8 @@
  </Window.Resources>
  <Grid x:Name="CanvasRoot" SizeChanged="WindowSurfaceChanged" Background="#2EEFFAF9" PreviewMouseDown="AppearanceMouseDown">
   <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition/></Grid.RowDefinitions>
-  <Grid x:Name="GlassLight" Grid.RowSpan="2" IsHitTestVisible="False">
-   <Grid.Background>
-    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0.7">
-     <GradientStop Color="#8838BDAF" Offset="0"/>
-     <GradientStop Color="#307CD7D3" Offset=".34"/>
-     <GradientStop Color="#66899FE0" Offset=".79"/>
-     <GradientStop Color="#4269C9D2" Offset="1"/>
-    </LinearGradientBrush>
-   </Grid.Background>
-   <Rectangle>
-    <Rectangle.Fill>
-     <RadialGradientBrush Center=".05,1" GradientOrigin=".05,1" RadiusX=".66" RadiusY=".86">
-      <GradientStop Color="#753B91C2" Offset="0"/>
-      <GradientStop Color="#003B91C2" Offset="1"/>
-     </RadialGradientBrush>
-    </Rectangle.Fill>
-   </Rectangle>
-  </Grid>
+  <Border x:Name="GlassLight" Grid.RowSpan="2" IsHitTestVisible="False"
+          Background="{x:Static local:GlassPane.FrostedLight}"/>
   <Border Grid.RowSpan="2" x:Name="InputSurface" Background="#01000000"/>
   <local:GlassPane Grid.Row="0" x:Name="TitleTint" Margin="8,6,8,0" CornerRadius="8" Background="{DynamicResource PopupSurface}"/>
   <Grid x:Name="TitleContents" Margin="23,6,12,0">

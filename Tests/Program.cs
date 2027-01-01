@@ -335,6 +335,8 @@ static partial class Program
             Check(w.Glass.Value==0 && w.GlassLabel.Text=="0%" && ((SolidColorBrush)panel.Background).Color.A==255,"Old 187 becomes opaque 0%");
             Check(w.GlassLight.Opacity>0 && !w.GlassLight.IsHitTestVisible &&
                 ((SolidColorBrush)w.SongPane.Background).Color.A<255,"Glass light shows through the panes without intercepting input");
+            Check(w.GlassLight.Background is ImageBrush { IsFrozen:true,ImageSource:BitmapSource } &&
+                w.SongPane.Effect==null && w.ControlPane.Effect==null,"Frost is cached separately from list and playback content");
             Check(w.Glass.Minimum==0 && w.Glass.Maximum==100 && w.Glass.TickFrequency==1,"0 to 100 percent in whole steps");
             w.Glass.Value=100;
             Check(w.GlassLabel.Text=="100%" && ((SolidColorBrush)panel.Background).Color.A==0 && ((SolidColorBrush)w.InputSurface.Background).Color.A>0 && ((SolidColorBrush)w.SongPane.Background).Color.A>=170,"Clear tint keeps input layer and visible panels");
