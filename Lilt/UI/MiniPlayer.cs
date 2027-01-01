@@ -261,8 +261,6 @@ public partial class MainWindow
         AutomationProperties.SetName(MiniSwitch,next);
         ModeIndicator.Width=tiny ? 12 : 8.5;
         ModeIndicator.Height=tiny ? 3 : 6;
-        if (mini) MiniSwitch.SetResourceReference(BackgroundProperty,"Mint");
-        else MiniSwitch.ClearValue(BackgroundProperty);
         ConfigureStrip();
 
         LibraryWidth.Width=new GridLength(mini ? 0 : 236);

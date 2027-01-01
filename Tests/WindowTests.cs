@@ -40,6 +40,12 @@ static partial class Program
             return Math.Abs(w.ActualWidth-width)*dpi.DpiScaleX<=0.501 &&
                    Math.Abs(w.ActualHeight-height)*dpi.DpiScaleY<=0.501;
         }
+        static void CheckViewButton(Button button,string view)
+        {
+            Check(button.IsVisible && button.Background is SolidColorBrush { Color.A:0 } &&
+                button.Template.FindName("Shade",button) is Border,
+                view+" switch has a transparent base and the shared hover layer");
+        }
         static Point MoveWindow(MainWindow w,int left,int top)
         {
             w.Left=SystemParameters.WorkArea.Left+left;
@@ -53,7 +59,9 @@ static partial class Program
                 """{"AutoUpdate":false,"Width":940,"Height":640,"DarkMode":true,"Volume":33}""");
             var w=Open();
             Check(w.Seek.IsVisible && SizeIs(w,940,640),"Older preferences start in Full");
+            CheckViewButton(w.MiniSwitch,"Full");
             Click(w.MiniSwitch);
+            CheckViewButton(w.MiniSwitch,"Mini");
             Check(w.Songs.IsVisible && w.MiniLibrary.IsVisible && SizeIs(w,430,367),"Choose Mini before closing");
             Check(store.Load().LastView==PlayerView.Mini,"Save the mode immediately on selection");
             var miniOrigin=MoveWindow(w,61,47);
@@ -67,6 +75,7 @@ static partial class Program
             w.Close();
             w=Open();
             Check(w.TinyNow.IsVisible && !w.Songs.IsVisible && SizeIs(w,488,138),"Compact bar survives restart");
+            CheckViewButton(w.MiniSwitch,"Compact panel");
             Check(w.PointToScreen(default)==tinyOrigin,"Tiny reopens at its exact desktop position");
             SaveControl(w.CanvasRoot,"ReopenedTiny",Brushes.LightGray);
             Click(w.Gear);
@@ -86,6 +95,7 @@ static partial class Program
             w.Close();
             w=Open();
             Check(w.MicroBar.IsVisible && SizeIs(w,280,56),"Micro survives restart");
+            CheckViewButton(w.MicroSwitch,"Single row");
             Check(w.PointToScreen(default)==microOrigin,"Micro restores a position too close to the edge for Full");
             w.WindowState=WindowState.Minimized;
             Pump(180);

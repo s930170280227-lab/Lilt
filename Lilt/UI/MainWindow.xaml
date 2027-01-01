@@ -251,7 +251,7 @@
    </local:GlassPane>
    <Grid x:Name="MicroBar" Grid.RowSpan="2" Visibility="Collapsed" Margin="7,0,8,0">
     <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
-    <Button x:Name="MicroSwitch" Width="34" Height="34" Padding="0" Background="{DynamicResource Mint}"
+    <Button x:Name="MicroSwitch" Width="34" Height="34" Padding="0"
             shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="ToggleMini"
             MouseRightButtonUp="ChooseView" PreviewKeyDown="ViewShortcut"
             ToolTip="返回完整視窗 · 右鍵選擇視窗" AutomationProperties.Name="返回完整視窗">
