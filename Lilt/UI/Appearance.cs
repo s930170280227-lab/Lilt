@@ -145,16 +145,31 @@ public partial class MainWindow
     {
         if (SideSettings.IsOpen && !closed) HideAppearance();
     }
+    // Keep the card attached while the compact popup opens and closes. WPF
+    // can finish closing its native popup after the next layout pass.
+    void SetAppearanceHost(bool compact)
+    {
+        if (compact)
+        {
+            Appearance.Children.Remove(AppearanceCard);
+            AppearanceCard.Margin=default;
+            SideHost.Child=AppearanceCard;
+        }
+        else
+        {
+            SideHost.Child=null;
+            AppearanceCard.Margin=new Thickness(0,5,145,0);
+            Appearance.Children.Add(AppearanceCard);
+        }
+    }
+
     void ToggleAppearance(object sender,RoutedEventArgs e)
     {
         if (AppearanceOpen) { HideAppearance(); return; }
         CloseMiniPanel();
         if (mini)
         {
-            // The same controls edit the same theme, including live hex previews and swatch order.
-            Appearance.Children.Remove(AppearanceCard);
-            AppearanceCard.Margin=default;
-            SideHost.Child=AppearanceCard;
+            if (!IsActive) Activate();
             SideSettings.VerticalOffset=Math.Max(0,(CanvasRoot.ActualHeight-328)/2);
             SideSettings.IsOpen=true;
             Fade(SideHost);
@@ -169,15 +184,10 @@ public partial class MainWindow
     void HideAppearance()
     {
         FinishColorEdit();
-        if (SideHost.Child!=null)
-        {
-            SideSettings.IsOpen=false;
-            SideHost.Child=null;
-            AppearanceCard.Margin=new Thickness(0,5,145,0);
-            Appearance.Children.Add(AppearanceCard);
-        }
+        SideSettings.IsOpen=false;
         Appearance.Visibility=Visibility.Collapsed;
-        Gear.Focus();
+        if (micro) MicroSwitch.Focus();
+        else Gear.Focus();
         try { store.Save(settings); }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         { MessageBox.Show(this,"無法儲存外觀設定。","Lilt"); }
@@ -313,12 +323,21 @@ public partial class MainWindow
         bool dark=settings.DarkMode;
         bool neutral=Tint.Equals(dark ? DefaultNight : DefaultTint,StringComparison.OrdinalIgnoreCase);
         double light=neutral ? (dark ? .19 : .78) : (dark ? .10 : .27);
-        double previous=GlassLight.Opacity;
-        GlassLight.BeginAnimation(OpacityProperty,null);
-        GlassLight.Opacity=SystemParameters.HighContrast ? 0 : light*(100-percent)/100;
-        if (duration>TimeSpan.Zero && previous!=GlassLight.Opacity)
-            GlassLight.BeginAnimation(OpacityProperty,new DoubleAnimation(previous,GlassLight.Opacity,duration)
-                { EasingFunction=Ease,FillBehavior=FillBehavior.Stop });
+        DoubleAnimation? FadeLight(double from,double to) =>
+            duration>TimeSpan.Zero && from!=to ? new DoubleAnimation(from,to,duration)
+                { EasingFunction=Ease,FillBehavior=FillBehavior.Stop } : null;
+        double backdrop=SystemParameters.HighContrast ? 0 : light*(100-percent)/100;
+        var fade=FadeLight(GlassLight.Opacity,backdrop);
+        GlassLight.Opacity=backdrop;
+        GlassLight.BeginAnimation(OpacityProperty,fade);
+        // Share the cached pixels but keep the caption visible at 100% transparency.
+        var caption=TitleTint.CaptionLight??=new ImageBrush(GlassPane.FrostedLight.ImageSource) {
+            Viewbox=new Rect(0,.12,1,.31)
+        };
+        double strength=neutral ? (dark ? .17 : .35) : (dark ? .09 : .20);
+        var captionFade=FadeLight(caption.Opacity,strength);
+        caption.Opacity=strength;
+        caption.BeginAnimation(Brush.OpacityProperty,captionFade);
         Color paper=dark ? Rgb("#142943") : Colors.White;
         Color surface(double tint,byte opacity)
         {

@@ -13,14 +13,15 @@
   <ResourceDictionary><ResourceDictionary.MergedDictionaries><ResourceDictionary Source="Theme.xaml"/><ResourceDictionary Source="Light.xaml"/></ResourceDictionary.MergedDictionaries></ResourceDictionary>
  </Window.Resources>
  <Grid x:Name="CanvasRoot" SizeChanged="WindowSurfaceChanged" Background="#2EEFFAF9" PreviewMouseDown="AppearanceMouseDown">
-  <Grid.RowDefinitions><RowDefinition Height="52"/><RowDefinition/></Grid.RowDefinitions>
+  <Grid.RowDefinitions><RowDefinition x:Name="TitleRow" Height="52"/><RowDefinition/></Grid.RowDefinitions>
   <Border x:Name="GlassLight" Grid.RowSpan="2" IsHitTestVisible="False"
           Background="{x:Static local:GlassPane.FrostedLight}"/>
   <Border Grid.RowSpan="2" x:Name="InputSurface" Background="#01000000"/>
   <local:GlassPane Grid.Row="0" x:Name="TitleTint" Margin="8,6,8,0" CornerRadius="8" Background="{DynamicResource PopupSurface}"/>
   <Grid x:Name="TitleContents" Margin="23,6,12,0">
    <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
-    <Path Stroke="{DynamicResource Teal}" StrokeThickness="3.4" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2 10 V16 M8 3 V22 M14 7 V18 M20 1 V14" VerticalAlignment="Center" Margin="2,0,11,0"/>
+    <local:PlaybackWave x:Name="TitleWave" Stroke="{DynamicResource Teal}" Width="22" Height="24"
+                        VerticalAlignment="Center" Margin="2,0,11,0" IsHitTestVisible="False"/>
     <TextBlock Text="Lilt" FontWeight="SemiBold" FontSize="21"/>
     <Border x:Name="TinyNotice" Width="28" Height="28" Margin="8,0,0,0" CornerRadius="14"
             Visibility="Collapsed" Background="{DynamicResource Mint}" Cursor="Help" Focusable="True"
@@ -41,7 +42,7 @@
    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal" shell:WindowChrome.IsHitTestVisibleInChrome="True">
     <TextBlock x:Name="Account" Style="{StaticResource Muted}" MaxWidth="180" Margin="0,0,15,0"/>
     <Button x:Name="MiniSwitch" Visibility="Collapsed" Width="34" Height="32" Padding="0" Margin="0,0,4,0"
-            ToolTip="切換到迷你模式 · 右鍵選擇模式" AutomationProperties.Name="切換到迷你模式" Click="ToggleMini"
+            ToolTip="切換到迷你清單 · 右鍵選擇視窗" AutomationProperties.Name="切換到迷你清單" Click="ToggleMini"
             MouseRightButtonUp="ChooseView" PreviewKeyDown="ViewShortcut">
      <Grid Width="18" Height="15">
       <Border BorderThickness="1.4" BorderBrush="{DynamicResource Dark}" CornerRadius="2.5"/>
@@ -182,7 +183,7 @@
        </StackPanel>
       </DockPanel>
      </Border>
-     <Grid Grid.Column="1" Margin="6,0">
+     <Grid x:Name="TransportDock" Grid.Column="1" Margin="6,0">
       <Grid.RowDefinitions><RowDefinition x:Name="TransportHeight" Height="49"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <StackPanel x:Name="TransportBar" Orientation="Horizontal" HorizontalAlignment="Center">
        <Button x:Name="ModeButton" Style="{StaticResource Transport}" ToolTip="順序播放" AutomationProperties.Name="順序播放" Click="Command">
@@ -248,6 +249,34 @@
     </Grid>
     </DockPanel>
    </local:GlassPane>
+   <Grid x:Name="MicroBar" Grid.RowSpan="2" Visibility="Collapsed" Margin="7,0,8,0">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="34"/><ColumnDefinition/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+    <Button x:Name="MicroSwitch" Width="34" Height="34" Padding="0" Background="{DynamicResource Mint}"
+            shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="ToggleMini"
+            MouseRightButtonUp="ChooseView" PreviewKeyDown="ViewShortcut"
+            ToolTip="返回完整視窗 · 右鍵選擇視窗" AutomationProperties.Name="返回完整視窗">
+     <Path Width="20" Height="20" Stroke="{DynamicResource Dark}" StrokeThickness="1.8" StrokeLineJoin="Round"
+           StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M11,3 H17 V9 M17,3 L11,9 M9,17 H3 V11 M3,17 L9,11"/>
+    </Button>
+    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,4,0" Background="Transparent" Cursor="SizeAll">
+     <TextBlock x:Name="MicroTitle" Text="{Binding Text,ElementName=TrackName}" FontWeight="SemiBold"
+                ToolTip="{Binding Text,ElementName=TrackName}"/>
+     <DockPanel Margin="0,2,0,0">
+      <Grid Width="17" Margin="0,0,4,0">
+       <local:PlaybackWave x:Name="MicroWave" Stroke="{DynamicResource Teal}" Width="16" Height="14"
+                           VerticalAlignment="Center" IsHitTestVisible="False"/>
+       <TextBlock x:Name="MicroNotice" Visibility="Collapsed" Text="&#xE946;" FontFamily="{StaticResource Icons}"
+                  Foreground="{DynamicResource Dark}" ToolTipService.InitialShowDelay="150" Cursor="Help"
+                  shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="{Binding Text,ElementName=Notice}"
+                  AutomationProperties.Name="{Binding Text,ElementName=Notice}" AutomationProperties.LiveSetting="Polite"/>
+      </Grid>
+      <TextBlock Text="{Binding Text,ElementName=Singer}" ToolTip="{Binding Text,ElementName=Singer}"
+                 FontSize="12" Style="{StaticResource Muted}"/>
+     </DockPanel>
+    </StackPanel>
+    <Grid x:Name="MicroTransport" Grid.Column="2" shell:WindowChrome.IsHitTestVisibleInChrome="True"
+          IsEnabled="{Binding IsEnabled,ElementName=ControlPane}"/>
+   </Grid>
    <Grid x:Name="MiniOverlay" Margin="0,-6,0,-6" Visibility="Collapsed" Background="Transparent" MouseLeftButtonDown="DismissMiniPanel">
     <Border x:Name="ListFlyout" Style="{StaticResource MiniPanel}" Width="228" Height="225" HorizontalAlignment="Left" Padding="8,4,8,3">
      <Grid>

@@ -29,6 +29,12 @@ static partial class Program
         try
         {
             var local=new LocalStore(root);
+            if (args is ["--waves"])
+            {
+                WaveTests(local);
+                Console.WriteLine($"Passed {passed} playback wave checks");
+                return 0;
+            }
             if (args is ["--palette"])
             {
                 PaletteTests(local);

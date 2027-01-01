@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 using System.Windows.Media.Imaging;
@@ -11,6 +12,115 @@ using Lilt;
 
 static partial class Program
 {
+    static void WaveTests(LocalStore store)
+    {
+        var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
+        store.Save(new Settings { AutoUpdate=false,DarkMode=true });
+        var w=new MainWindow(store) { ShowActivated=false,ShowInTaskbar=false };
+        var song=new Song(0,"sample","藍色公路","季晴","",221000,"",true,false,"track");
+        var playing=new PlaybackState(new Device("test","Lilt",true,false,33,true),song,true,0,false,"off",default);
+        static byte[] Frame(PlaybackWave wave)
+        {
+            var bmp=new RenderTargetBitmap(96,104,384,384,PixelFormats.Pbgra32);
+            bmp.Render(wave);
+            var pixels=new byte[96*104*4];
+            bmp.CopyPixels(pixels,96*4,0);
+            return pixels;
+        }
+        void Exercise(PlaybackWave wave,string name)
+        {
+            var rest=Frame(wave);
+            var bounds=wave.RenderSize;
+            Check(wave.IsVisible && rest.Any(b=>b!=0),name+" visible at rest");
+            w.Apply(playing);
+            Pump(190);
+            var peak=Frame(wave);
+            bool motion=SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
+            Check(peak.SequenceEqual(rest)!=motion,name+" playback follows system motion preference");
+            void Silence() { for (int i=0;i<60;i++) wave.Follow(0); }
+            Silence();
+            Pump(100);
+            var quiet=Frame(wave);
+            wave.Follow(.6f);
+            var hit=Frame(wave);
+            Check(hit.SequenceEqual(quiet)!=motion && wave.RenderSize==bounds,name+" responds immediately to a peak");
+            Silence();
+            Pump(100);
+            Check(quiet.SequenceEqual(Frame(wave)),name+" silence settles without synthetic movement");
+            // An active output may stop reporting, or keep repeating its last peak.
+            Pump(850);
+            var idle=Frame(wave);
+            Pump(160);
+            Check(idle.SequenceEqual(Frame(wave))!=motion,name+" keeps moving after the meter goes stale");
+            for (int i=0;i<32;i++) { wave.Follow(.45f); Pump(30); }
+            var flat=Frame(wave);
+            for (int i=0;i<5;i++) { wave.Follow(.45f); Pump(30); }
+            Check(flat.SequenceEqual(Frame(wave))!=motion,name+" repeated peaks cannot freeze playback");
+            wave.Follow(.003f);
+            var soft=Frame(wave);
+            wave.Follow(.018f);
+            Check(soft.SequenceEqual(Frame(wave))!=motion,name+" quiet transients immediately recover live motion");
+            wave.Follow(null);
+            Pump(200);
+            Check(quiet.SequenceEqual(Frame(wave))!=motion,name+" fallback when local session vanishes");
+            wave.Follow(.3f);
+            SaveControl(wave,name+"Playing",Brushes.DarkSlateGray,6);
+            w.Apply(playing with {Playing=false});
+            wave.Follow(.9f);
+            Pump(300);
+            Check(Frame(wave).SequenceEqual(rest) && wave.RenderSize==bounds,name+" pause restores the logo without resizing");
+            SaveControl(wave,name+"Paused",Brushes.DarkSlateGray,6);
+        }
+        try
+        {
+            w.Show();
+            w.ShowPlayer();
+            Pump(350);
+            Exercise(w.TitleWave,"Title");
+            w.Apply(playing);
+            int resizes=0,mostResizes=0;
+            IntPtr CountSizes(IntPtr hwnd,int message,IntPtr wp,IntPtr lp,ref bool handled)
+            {
+                if (message==5) resizes++; // WM_SIZE
+                return IntPtr.Zero;
+            }
+            var source=(HwndSource)PresentationSource.FromVisual(w);
+            source.AddHook(CountSizes);
+            for(int i=0;i<7;i++)
+            {
+                resizes=0;
+                var watch=Stopwatch.StartNew();
+                (w.MicroSwitch.IsVisible ? w.MicroSwitch : w.MiniSwitch).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                double elapsed=watch.Elapsed.TotalMilliseconds;
+                Pump(200);
+                mostResizes=Math.Max(mostResizes,resizes);
+                Console.WriteLine($"Switch {w.ActualWidth}x{w.ActualHeight}: {elapsed:F1} ms, {resizes} resizes");
+            }
+            source.RemoveHook(CountSizes);
+            Check(mostResizes==1,"Each view change uses a single native resize");
+            Check(!w.TitleWave.IsVisible && w.MicroWave.IsVisible,"Micro replaces the caption while playing");
+            w.Apply(null);
+            Pump(300);
+            Exercise(w.MicroWave,"Micro");
+            w.Apply(playing);
+            Pump(200);
+            SaveControl(w.CanvasRoot,"MicroBar",Brushes.LightGray);
+            w.Notice.Text="正在確認播放狀態…";
+            w.UpdateNotice();
+            Pump(100);
+            Check(!w.MicroWave.IsVisible && w.MicroNotice.IsVisible,"Notice takes the wave slot");
+            w.Notice.Text="";
+            w.UpdateNotice();
+            Pump(200);
+            var resumed=Frame(w.MicroWave);
+            w.Apply(null);
+            Pump(300);
+            Check(w.MicroWave.IsVisible && resumed.SequenceEqual(Frame(w.MicroWave))==
+                (!SystemParameters.ClientAreaAnimation || SystemParameters.HighContrast),"Micro resumes after notice and stops on disconnect");
+        }
+        finally { w.Close(); app.Shutdown(); }
+    }
+
     static void PaletteTests(LocalStore store)
     {
         var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };

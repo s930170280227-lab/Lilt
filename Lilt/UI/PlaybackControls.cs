@@ -109,6 +109,7 @@ public partial class MainWindow
         if (artUrl!=track?.Image) _=LoadArt(track?.Image);
         Duration.Text=Song.Clock(track?.Duration ?? 0);
         PlayGlyph.Data=(Geometry)FindResource(state?.Playing==true ? "PauseSymbol" : "PlaySymbol");
+        UpdateWaves();
         System.Windows.Automation.AutomationProperties.SetName(Play,state?.Playing==true ? "暫停" : "播放");
         Play.IsEnabled=d==null || (active && (track==null && LocalVolume && state?.Playing!=true
             ? !blocked.Yes("interrupting_playback") : !blocked.Yes(state?.Playing==true ? "pausing" : "resuming")));

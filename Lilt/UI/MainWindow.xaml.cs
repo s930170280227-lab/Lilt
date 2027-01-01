@@ -36,6 +36,8 @@ public partial class MainWindow : Window
         soloist = new(store);
         installer = new(store);
         InitializeComponent();
+        TitleWave.IsVisibleChanged+=(_,_)=>UpdateWaves();
+        MicroWave.IsVisibleChanged+=(_,_)=>UpdateWaves();
         InitializeMini();
         Automatic.IsChecked=settings.AutoUpdate;
         InitializeAppearance();
@@ -43,7 +45,6 @@ public partial class MainWindow : Window
         Turntable.Content = Application.LoadComponent(new Uri("/Lilt;component/UI/Deck.xaml",UriKind.Relative));
         Width = Math.Clamp(settings.Width,MinWidth,Math.Max(MinWidth,SystemParameters.WorkArea.Width));
         Height = Math.Clamp(settings.Height,MinHeight,Math.Max(MinHeight,SystemParameters.WorkArea.Height));
-        if (settings.Maximized) WindowState=WindowState.Maximized;
         soloist.Stopped += error => { notices.EngineError = error; poll.Stop(); Apply(null); SetupStatus.Text=error; };
         soloist.Changed+=LocalChanged;
         poll.Tick += async (_,_) => await Sync();
@@ -62,25 +63,35 @@ public partial class MainWindow : Window
     {
         CloseSideSettings();
         CloseMiniPanel();
+        LayoutFrame();
+        UpdateWaves();
+        if (WindowState==WindowState.Minimized) clock.Stop();
+        else if (api!=null) clock.Start();
+    }
+    void LayoutFrame()
+    {
         bool full = WindowState == WindowState.Maximized;
         CanvasRoot.Margin = new Thickness(full ? 7 : 0);
-        TitleTint.Margin=full ? default : new Thickness(8,6,8,0);
+        // The single line uses the caption glass as its whole surface.
+        TitleRow.Height=new GridLength(micro ? 0 : 52);
+        TitleContents.Visibility=micro ? Visibility.Collapsed : Visibility.Visible;
+        Grid.SetRowSpan(TitleTint,micro ? 2 : 1);
+        TitleTint.Margin=full || micro ? default : new Thickness(8,6,8,0);
         TitleContents.Margin=new Thickness(23,full ? 0 : 6,12,0);
-        Player.Margin=full ? new Thickness(0,10,0,0) : new Thickness(8,10,8,8);
-        TitleTint.CornerRadius=full ? default : new CornerRadius(8);
+        Player.Margin=micro ? default : full ? new Thickness(0,10,0,0) : new Thickness(8,10,8,8);
+        TitleTint.CornerRadius=full ? default : new CornerRadius(micro ? 12 : 8);
         LibraryTint.CornerRadius=full ? new CornerRadius(0,8,8,0) : new CornerRadius(8);
         SongPane.CornerRadius=full ? new CornerRadius(8,0,0,8) : new CornerRadius(8);
         ControlPane.CornerRadius=full ? new CornerRadius(8,8,0,0) : new CornerRadius(8);
         UpdateSilhouette();
         MaxIcon.Data=Geometry.Parse(full ? "M1,4 H9 V12 H1 Z M4,3 V1 H12 V9 H10" : "M1,1 H12 V12 H1 Z");
-        if (WindowState==WindowState.Minimized) clock.Stop();
-        else if (api!=null) clock.Start();
     }
     void Minimize(object sender,RoutedEventArgs e) => WindowState=WindowState.Minimized;
     void Maximize(object sender,RoutedEventArgs e) => WindowState=WindowState==WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
     void Exit(object sender,RoutedEventArgs e) => Close();
     void ClosingWindow(object? sender,CancelEventArgs e)
     {
+        RememberPosition();
         closed=true;
         FinishColorEdit();
         SideSettings.IsOpen=false;

@@ -6,7 +6,7 @@ static partial class Program
     {
         var prefs=new Settings();
         var views=new PlayerViews(prefs);
-        foreach (var next in new[]{PlayerView.Mini,PlayerView.Tiny,PlayerView.Full})
+        foreach (var next in new[]{PlayerView.Mini,PlayerView.Tiny,PlayerView.Micro,PlayerView.Full})
         {
             Check(views.Next==next,"Cycle to "+next);
             views.Choose(next);

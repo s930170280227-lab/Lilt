@@ -12,7 +12,8 @@ internal sealed class SwatchPalette
     public int Next { get; set; }
 }
 
-internal enum PlayerView { Full=0, Mini=1, Tiny=2 }
+internal enum PlayerView { Full=0, Mini=1, Tiny=2, Micro=3 }
+internal sealed record WindowPosition(int X,int Y);
 
 internal sealed class Settings
 {
@@ -30,6 +31,8 @@ internal sealed class Settings
     public double Width { get; set; } = 1120;
     public double Height { get; set; } = 740;
     public bool Maximized { get; set; }
+    public WindowPosition? FullPosition { get; set; }
+    public WindowPosition? CompactPosition { get; set; }
     public PlayerView LastView { get; set; } = PlayerView.Full;
     public int Volume { get; set; } = 40;
     public int LastAudibleVolume { get; set; } = 40;

@@ -2,32 +2,36 @@
 
 <p align="center">
   <strong>在 Windows 桌面聽 Spotify，從完整歌單縮成一條播放列。</strong><br>
-  A lightweight Spotify player for Windows. Browse your library, keep five songs in view, or use a single playback bar.
+  A lightweight Spotify player for Windows with four views, from your full library to a single row.
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.5/Lilt-1.8.5-Windows-x64.zip">下載 Windows x64 · Download v1.8.5</a></strong>
-  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.8.5/Lilt-1.8.5-Windows-x64.zip.sha256">SHA-256</a>
+  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.9.0/Lilt-1.9.0-Windows-x64.zip">下載 Windows x64 · Download v1.9.0</a></strong>
+  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.9.0/Lilt-1.9.0-Windows-x64.zip.sha256">SHA-256</a>
   · <a href="docs/guide.md">首次登入圖解</a>
   · <a href="docs/guide.md#english">English guide</a>
   · <a href="docs/security.md">驗證下載檔 · Verify</a>
 </p>
 
-| 一般模式 · Full | 迷你模式 · Mini |
+## 四種視窗 · Four views
+
+按「設定」旁的視窗圖示，依序切換 **完整視窗 → 迷你清單 → 精簡面板 → 單行播放列**。在單行播放列按最左邊的展開鍵就能回到完整視窗。在切換鍵上按右鍵，可直接選擇任一種視窗。
+
+Click the window icon beside **設定** to cycle through the four views. On the single-row player, use the expand button at the far left to return to the full window. Right-click either switch to choose a view directly.
+
+| 完整視窗 · Full window | 迷你清單 · Mini list |
 | :---: | :---: |
-| <img src="docs/images/Player.png" width="560" alt="一般模式，左側選歌單，底部可拖曳播放進度或切換裝置"> | <img src="docs/images/MiniDark.png" width="285" alt="迷你模式，顯示五首歌的歌名、歌手與播放控制"> |
+| <img src="docs/images/Player.png" width="530" alt="完整視窗，左側選歌單，底部可拖曳進度或切換裝置"> | <img src="docs/images/MiniDark.png" width="295" alt="迷你清單，顯示五首歌曲與播放控制"> |
+| 瀏覽音樂庫，雙擊歌曲播放<br>Browse your library and double-click to play | 一次看五首，按一下播放<br>See five tracks and click once to play |
+| **精簡面板 · Compact panel** | **單行播放列 · Single-row player** |
+| <img src="docs/images/TinyLight.png" width="488" alt="精簡面板，歌名左側可展開歌單，右側有音量及裝置按鈕"> | <img src="docs/images/MicroBar.png" width="280" alt="單行播放列，左側展開，中間顯示曲名和歌手，右側控制播放"> |
+| 按 ☰ 展開歌單與歌曲<br>Open ☰ to pick a playlist and a track | 拖曳整列移動，按一下控制播放<br>Drag anywhere to move or click to control playback |
 
-### 一顆按鈕，三種視窗 · Three views, one button
+**位置與音波**　Lilt 會記住上次關閉時的視窗與位置。本機播放時，標題列或歌手旁的音波跟著音量起伏。遠端播放或讀不到音量變化時，改用播放動畫。[查看操作圖解](docs/guide.md#播放與外觀)
 
-按「設定」左邊的小視窗圖示，依序切換 **一般 → 迷你 → 超迷你 → 一般**。也可以在同一顆按鈕上按右鍵，直接選擇模式。三種模式都用柔焦色塊襯出毛玻璃質感。歌單、選取的歌曲與播放鍵各有一層陰影。切換時保留播放、排序和配色。下次開啟 Lilt 時，播放器會回到上次選的模式。
+Lilt restores the last view and position on startup. The wave follows local playback levels and switches to a looping animation for remote playback or a stalled meter. [View controls and setup](docs/guide.md#english)
 
-<p align="center"><img src="docs/images/TinyLight.png" width="488" alt="超迷你模式，左側顯示藍色公路和歌手季晴，右側可調音量和切換裝置"></p>
-
-**超迷你模式**　按左側 ☰，在左欄挑歌單、右欄點歌。播放後面板自動收起。狀態訊息會顯示在 Lilt 旁的 ⓘ，移上滑鼠即可閱讀。[查看選歌畫面](docs/guide.md#播放與外觀)
-
-Click the window icon beside **設定** to cycle through Full, Mini and the compact bar. Right-click it to jump to any view. All three views use a frosted glass background. Soft shadows lift the playlist, active row and playback buttons above it. Lilt remembers your last view when you reopen it. In the bar, open **☰**, choose a playlist on the left and click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar.
-
-首次配對後，關掉 Spotify 電腦版也能用 Lilt 播放。想換到手機聽，從右下角的 Spotify Connect 選擇裝置即可。
+首次配對後，關掉 Spotify 電腦版也能用 Lilt 播放。想換到手機聽，在完整視窗右下角的 Spotify Connect 選擇裝置即可。
 
 **記憶體用量**　在 1.7.2 的 Windows 11 測量中，Lilt 含 Soloist 的 RAM 中位數為 **180 MiB**，Spotify 電腦版為 **573 MiB**，相差約 69%。兩邊播放狀態未統一。[查看測量方式與數據](docs/memory.md)
 

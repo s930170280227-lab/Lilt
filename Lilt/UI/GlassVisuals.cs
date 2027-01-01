@@ -6,11 +6,45 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Effects;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace Lilt;
 
 public partial class MainWindow
 {
+    CancellationTokenSource? meterStop;
+    int meterProcess;
+
+    void UpdateWaves()
+    {
+        bool motion=!closed && WindowState!=WindowState.Minimized &&
+            SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
+        bool playing=state?.Playing==true;
+        int pid=playing && motion && LocalVolume && (TitleWave.IsVisible || MicroWave.IsVisible)
+            ? soloist.ProcessId : 0;
+        bool changed=pid!=meterProcess;
+        if (changed)
+        {
+            meterStop?.Cancel();
+            meterStop?.Dispose();
+            meterStop=null;
+            meterProcess=pid;
+            if (pid!=0)
+            {
+                meterStop=new();
+                var token=meterStop.Token;
+                Task Report(float? peak) => Dispatcher.InvokeAsync(()=>{
+                    if (token.IsCancellationRequested) return;
+                    var wave=MicroWave.IsVisible ? MicroWave : TitleWave;
+                    wave.Follow(peak);
+                },DispatcherPriority.Render,token).Task;
+                _=Task.Run(()=>SessionMeter.Watch(pid,Report,token),token);
+            }
+        }
+        TitleWave.Update(playing,motion,changed);
+        MicroWave.Update(playing,motion,changed);
+    }
+
     void WindowSurfaceChanged(object sender,SizeChangedEventArgs e) => UpdateSilhouette();
 
     void UpdateSilhouette()
@@ -20,10 +54,152 @@ public partial class MainWindow
     }
 }
 
+// Animate the strokes inside a fixed box so song text and caption buttons never move.
+public sealed class PlaybackWave : FrameworkElement
+{
+    public static readonly DependencyProperty StrokeProperty=System.Windows.Shapes.Shape.StrokeProperty.AddOwner(
+        typeof(PlaybackWave),new FrameworkPropertyMetadata(null,FrameworkPropertyMetadataOptions.AffectsRender));
+    public Brush Stroke { get=>(Brush)GetValue(StrokeProperty); set=>SetValue(StrokeProperty,value); }
+
+    readonly ScaleTransform[] bars=[new(),new(),new(),new()];
+    readonly DispatcherTimer signalCheck=new(DispatcherPriority.Render) { Interval=TimeSpan.FromMilliseconds(200) };
+    bool running,live;
+    double reference,average;
+    float? lastPeak;
+    long lastChange;
+
+    public PlaybackWave()
+    {
+        // A session may stay active even when its peak meter stops updating.
+        signalCheck.Tick+=(_,_)=>{
+            if (Environment.TickCount64-lastChange<600) return;
+            AnimatePlayback();
+        };
+    }
+
+    internal void Update(bool playing,bool motion,bool reset=false)
+    {
+        if (!motion || !IsVisible)
+        {
+            signalCheck.Stop();
+            lastPeak=null;
+            foreach (var bar in bars)
+            {
+                if (bar.HasAnimatedProperties) bar.BeginAnimation(ScaleTransform.ScaleYProperty,null);
+                bar.ScaleY=1;
+            }
+            running=live=false;
+            return;
+        }
+        if (running==playing && !reset) return;
+        lastPeak=null;
+        running=playing;
+        AnimatePlayback();
+    }
+
+    void AnimatePlayback()
+    {
+        signalCheck.Stop();
+        live=false;
+        // Independent periods keep the logo moving across playback refreshes.
+        Move(bars[0],230,2.35,1.65);
+        Move(bars[1],285,.38,.64);
+        Move(bars[2],195,1.55,1.23);
+        Move(bars[3],255,.42,.72);
+    }
+
+    internal void Follow(float? peak)
+    {
+        if (!running || !IsVisible) return;
+        if (peak is not float sample || !float.IsFinite(sample))
+        {
+            lastPeak=null;
+            if (live) AnimatePlayback();
+            return;
+        }
+        // Ignore tiny fluctuations while on fallback. A fresh transient takes
+        // over immediately, without waiting for another playback state update.
+        if (lastPeak==null || Math.Abs(sample-lastPeak.Value)>Math.Max(.0001,sample*.025))
+        {
+            lastPeak=sample;
+            lastChange=Environment.TickCount64;
+        }
+        else if (!live) return;
+        if (!live)
+        {
+            live=true;
+            signalCheck.Start();
+            reference=average=0;
+            foreach (var bar in bars)
+            {
+                double current=bar.ScaleY;
+                bar.BeginAnimation(ScaleTransform.ScaleYProperty,null);
+                bar.ScaleY=current;
+            }
+        }
+        // Normalize against recent peaks, then emphasize attacks above the local
+        // average. These are different response times, not frequency bands.
+        double level=sample<.0001 ? 0 : sample;
+        reference=Math.Max(.0005,Math.Max(level,reference*.98));
+        double power=level/reference;
+        double hit=Math.Clamp((power-average)*2.8,0,1);
+        average+=(power-average)*.12;
+        if (average<.001) average=0;
+        void Track(int i,double target,double attack,double release)
+        {
+            var bar=bars[i];
+            double delta=target-bar.ScaleY;
+            bar.ScaleY=Math.Abs(delta)<.002 ? target : bar.ScaleY+delta*(delta>0 ? attack : release);
+        }
+        Track(0,.52+1.1*power+.73*hit,.92,.30);
+        Track(1,.22+.78*power,.72,.24);
+        Track(2,.36+.55*power+.64*hit,.95,.38);
+        Track(3,.26+.43*average+.31*power,.54,.20);
+    }
+
+    void Move(ScaleTransform bar,int beat,double peak,double echo)
+    {
+        var animation=new DoubleAnimationUsingKeyFrames { FillBehavior=FillBehavior.Stop };
+        void Key(int ms,double value) => animation.KeyFrames.Add(new EasingDoubleKeyFrame(
+            value,KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(ms)),new SineEase { EasingMode=EasingMode.EaseInOut }));
+        // A quick resume can interrupt the return to the resting shape.
+        double start=bar.ScaleY;
+        bar.ScaleY=1;
+        Key(0,start);
+        if (running)
+        {
+            Key(beat,peak);
+            Key(beat*2,1);
+            Key(beat*3,echo);
+            Key(beat*4,start);
+            animation.RepeatBehavior=RepeatBehavior.Forever;
+        }
+        else Key(180,1);
+        Timeline.SetDesiredFrameRate(animation,30);
+        bar.BeginAnimation(ScaleTransform.ScaleYProperty,animation);
+    }
+
+    protected override void OnRender(DrawingContext dc)
+    {
+        bool small=ActualHeight<20;
+        var pen=new Pen(Stroke,small ? 2 : 3.4) { StartLineCap=PenLineCap.Round,EndLineCap=PenLineCap.Round };
+        void Line(int i,double top,double bottom)
+        {
+            double x=2+i*(small ? 4 : 6);
+            bars[i].CenterY=(top+bottom)/2;
+            dc.DrawGeometry(null,pen,new LineGeometry(new Point(x,top),new Point(x,bottom),bars[i]));
+        }
+        if (small) { Line(0,5,9); Line(1,2,12); Line(2,4,10); Line(3,1,8); }
+        else { Line(0,10,16); Line(1,3,22); Line(2,7,18); Line(3,1,14); }
+    }
+}
+
 // Draw only the surface. Applying a bitmap effect to the whole pane also
 // rasterizes its text, scrolling lists and the moving playback indicator.
 public sealed class GlassPane : Border
 {
+    internal ImageBrush? CaptionLight { get; set; }
+
     // Blur the colored light once at a fixed resolution. Resizing, scrolling
     // and changing transparency only scale or blend the frozen texture.
     public static ImageBrush FrostedLight { get; }=CreateLight();
@@ -50,6 +226,21 @@ public sealed class GlassPane : Border
         return brush;
     }
 
+    static readonly LinearGradientBrush CaptionReflection=new()
+    {
+        StartPoint=new Point(0,0),EndPoint=new Point(1,.12),
+        GradientStops={
+            new(Color.FromArgb(34,230,255,252),0),
+            new(Color.FromArgb(3,245,255,255),.19),
+            new(Color.FromArgb(38,245,255,255),.33),
+            new(Color.FromArgb(6,245,255,255),.40),
+            new(Color.FromArgb(0,245,255,255),.60),
+            new(Color.FromArgb(29,235,249,255),.76),
+            new(Color.FromArgb(4,235,249,255),.89)
+        }
+    };
+    static readonly Pen CaptionEdge=new(new LinearGradientBrush(
+        Color.FromArgb(0,219,248,255),Color.FromArgb(108,219,248,255),90),1);
     static readonly LinearGradientBrush Reflection=new()
     {
         StartPoint=new Point(0,0),EndPoint=new Point(1,.48),
@@ -79,6 +270,8 @@ public sealed class GlassPane : Border
 
     static GlassPane()
     {
+        CaptionReflection.Freeze();
+        CaptionEdge.Freeze();
         Reflection.Freeze();
         Edge.Freeze();
         foreach (var pen in Shadow) pen.Freeze();
@@ -115,9 +308,17 @@ public sealed class GlassPane : Border
             dc.DrawRoundedRectangle(null,Shadow[i],outline,radius+spread,radius+spread);
         }
         base.OnRender(dc);
+        // The opaque caption needs its own frost. Fade the rim out at the top
+        // so it never forms a white line against the maximized window edge.
+        if (CaptionLight!=null)
+        {
+            dc.DrawRoundedRectangle(CaptionLight,null,bounds,radius,radius);
+            dc.DrawRoundedRectangle(CaptionReflection,null,bounds,radius,radius);
+        }
         bounds.Inflate(-.5,-.5);
         radius=Math.Max(0,radius-.5);
-        dc.DrawRoundedRectangle(Reflection,Edge,bounds,radius,radius);
+        if (CaptionLight!=null) dc.DrawRoundedRectangle(null,CaptionEdge,bounds,radius,radius);
+        else dc.DrawRoundedRectangle(Reflection,Edge,bounds,radius,radius);
         if (squareEdge) dc.Pop();
     }
 }

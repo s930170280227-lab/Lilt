@@ -40,6 +40,13 @@ static partial class Program
             return Math.Abs(w.ActualWidth-width)*dpi.DpiScaleX<=0.501 &&
                    Math.Abs(w.ActualHeight-height)*dpi.DpiScaleY<=0.501;
         }
+        static Point MoveWindow(MainWindow w,int left,int top)
+        {
+            w.Left=SystemParameters.WorkArea.Left+left;
+            w.Top=SystemParameters.WorkArea.Top+top;
+            Pump(100);
+            return w.PointToScreen(default);
+        }
         try
         {
             File.WriteAllText(System.IO.Path.Combine(store.Root,"settings.json"),
@@ -49,14 +56,18 @@ static partial class Program
             Click(w.MiniSwitch);
             Check(w.Songs.IsVisible && w.MiniLibrary.IsVisible && SizeIs(w,430,367),"Choose Mini before closing");
             Check(store.Load().LastView==PlayerView.Mini,"Save the mode immediately on selection");
+            var miniOrigin=MoveWindow(w,61,47);
             w.Close();
             w=Open();
             Check(w.Songs.IsVisible && w.MiniLibrary.IsVisible && SizeIs(w,430,367),"Mini survives restart");
+            Check(w.PointToScreen(default)==miniOrigin,"Mini reopens at its exact desktop position");
             SaveControl(w.CanvasRoot,"ReopenedMini",Brushes.LightGray);
             Click(w.MiniSwitch);
+            var tinyOrigin=MoveWindow(w,119,58);
             w.Close();
             w=Open();
             Check(w.TinyNow.IsVisible && !w.Songs.IsVisible && SizeIs(w,488,138),"Compact bar survives restart");
+            Check(w.PointToScreen(default)==tinyOrigin,"Tiny reopens at its exact desktop position");
             SaveControl(w.CanvasRoot,"ReopenedTiny",Brushes.LightGray);
             Click(w.Gear);
             Click(w.AccountBar);
@@ -67,10 +78,87 @@ static partial class Program
             w.Close();
             w=Open();
             Check(w.TinyNow.IsVisible && SizeIs(w,488,138),"Closing setup preserves the last player view");
+            Check(w.PointToScreen(default)==tinyOrigin,"Setup never overwrites the compact position");
             Click(w.MiniSwitch);
+            Check(w.MicroSwitch.IsVisible && SizeIs(w,280,56) && !w.TitleContents.IsVisible &&
+                !w.ModeButton.IsVisible && !w.MiniLibrary.IsVisible,"Strip cycles to the single line");
+            var microOrigin=MoveWindow(w,17,23);
+            w.Close();
+            w=Open();
+            Check(w.MicroBar.IsVisible && SizeIs(w,280,56),"Micro survives restart");
+            Check(w.PointToScreen(default)==microOrigin,"Micro restores a position too close to the edge for Full");
+            w.WindowState=WindowState.Minimized;
+            Pump(180);
+            w.Close();
+            w=Open();
+            Check(w.PointToScreen(default)==microOrigin,"Closing minimized retains the last usable position");
+            var track=new Song(0,"sample","藍色公路","季晴","",221000,"",true,false,"track");
+            var state=new PlaybackState(new Device("test","Lilt",true,false,33,true),track,true,0,false,"off",default);
+            w.Apply(state);
+            Pump(150);
+            int Hit(FrameworkElement element)
+            {
+                var p=element.PointToScreen(new Point(element.ActualWidth/2,element.ActualHeight/2));
+                return (int)SendMessageW(new WindowInteropHelper(w).Handle,0x84,0,
+                    (IntPtr)(((int)p.X & 0xffff) | ((int)p.Y << 16)));
+            }
+            Check(new[]{w.MicroSwitch,w.Previous,w.Play,w.Next}.All(b=>b.IsVisible && b.IsEnabled && Hit(b)==1),
+                "Micro exit and playback buttons receive native client input");
+            Check(w.MicroTitle.Text==track.Name && Hit(w.MicroTitle)==1 && Hit(w.MicroWave)==1,
+                "Micro title and wave receive pointer input for dragging");
+            SaveControl(w.CanvasRoot,"MicroDark",Brushes.LightGray);
+            var playPoint=w.Play.PointToScreen(default);
+            w.Apply(state with {Playing=false,Song=track with {Name=new string('長',80)}});
+            w.Notice.Text="正在確認播放狀態…";
+            w.UpdateNotice();
+            Pump(120);
+            Check(w.MicroNotice.IsVisible && w.Play.PointToScreen(default)==playPoint &&
+                w.PlayGlyph.Data==w.FindResource("PlaySymbol"),"Micro truncates long titles and keeps controls fixed on status changes");
+            w.MicroSwitch.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Right) {
+                RoutedEvent=UIElement.MouseRightButtonUpEvent });
+            Pump(150);
+            var choices=w.MicroSwitch.ContextMenu!;
+            Check(choices.IsVisible && choices.PlacementTarget==w.MicroSwitch && choices.Items.Count==4 &&
+                choices.Items[3] is MenuItem {IsChecked:true},"Micro has a visible four-view picker");
+            ((MenuItem)choices.Items[1]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            choices.IsOpen=false;
+            Pump(160);
+            Check(w.Songs.IsVisible && w.ModeButton.IsVisible && SizeIs(w,430,367),"Micro can jump straight to Mini");
+            for (int pass=1;pass<=3;pass++)
+            {
+                Click(w.Gear);
+                Check(w.SideSettings.IsOpen && w.AppearanceCard.IsVisible &&
+                    w.SideHost.Child==w.AppearanceCard && w.SideHost.ActualWidth>=326,
+                    $"Mini settings reopen with the full card on pass {pass}");
+                Click(w.Gear);
+                Check(!w.SideSettings.IsOpen,"Gear closes the compact popup");
+            }
+            Click(w.MiniSwitch);
+            Click(w.MiniSwitch);
+            Click(w.MicroSwitch);
+            Check(w.Seek.IsVisible && w.Play.IsVisible && SizeIs(w,940,640),"Visible expand button restores Full");
+            var corner=w.PointToScreen(new Point(w.ActualWidth,w.ActualHeight));
+            w.MiniSwitch.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Right) {
+                RoutedEvent=UIElement.MouseRightButtonUpEvent });
+            Pump(150);
+            choices=w.MiniSwitch.ContextMenu!;
+            ((MenuItem)choices.Items[3]).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+            choices.IsOpen=false;
+            w.Night.IsChecked=false;
+            w.Night.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            w.Apply(state);
+            Pump(200);
+            Check(w.MicroSwitch.IsVisible && SizeIs(w,280,56) &&
+                w.PointToScreen(new Point(w.ActualWidth,w.ActualHeight))==corner,"Direct Full to Micro preserves the lower right corner");
+            SaveControl(w.CanvasRoot,"MicroLight",Brushes.LightGray);
+            w.Night.IsChecked=true;
+            w.Night.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Click(w.MicroSwitch);
+            var fullOrigin=MoveWindow(w,23,12);
             w.Close();
             w=Open();
             Check(w.Seek.IsVisible && SizeIs(w,940,640),"Full survives restart with its own size");
+            Check(w.PointToScreen(default)==fullOrigin,"Full reopens at its exact desktop position");
             Check(store.Load() is {DarkMode:true,Volume:33,AutoUpdate:false},"Unrelated settings stay intact");
             Click(w.MaxButton);
             w.MiniSwitch.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice,0,MouseButton.Right) {
@@ -84,7 +172,16 @@ static partial class Program
             w=Open();
             Check(w.TinyNow.IsVisible && SizeIs(w,488,138),"Right-click selection survives restart from maximized Full");
             Click(w.MiniSwitch);
+            Click(w.MicroSwitch);
             Check(w.WindowState==WindowState.Maximized,"Full still restores maximized");
+            w.Close();
+            var displaced=store.Load();
+            displaced.Maximized=false;
+            displaced.FullPosition=new(-100000,-100000);
+            store.Save(displaced);
+            w=Open();
+            Check(w.Left>=SystemParameters.VirtualScreenLeft && w.Top>=SystemParameters.VirtualScreenTop,
+                "An unavailable display cannot strand the window off-screen");
             w.Close();
             // Simulate an eligible automatic start with an invalid engine path. No network or account needed.
             var prefs=store.Load();
@@ -93,18 +190,19 @@ static partial class Program
             File.WriteAllText(prefs.EnginePath,"test");
             store.Protect(prefs.ClientId,"test-only");
             Directory.CreateDirectory(store.EngineData);
-            foreach (var view in new[]{PlayerView.Mini,PlayerView.Tiny})
+            foreach (var view in new[]{PlayerView.Mini,PlayerView.Tiny,PlayerView.Micro})
             {
                 prefs.LastView=view;
+                prefs.CompactPosition=new((int)microOrigin.X,(int)microOrigin.Y);
                 store.Save(prefs);
                 w=new MainWindow(store) { ShowInTaskbar=false };
                 bool compactLaunch=false;
                 w.Loaded+=(_,_)=>{
                     var dpi=VisualTreeHelper.GetDpi(w);
                     Console.WriteLine($"Loading {view} {w.Width} x {w.Height} @ {dpi.DpiScaleX} connecting={w.Connecting.IsVisible} setup={w.Setup.IsVisible}");
-                    compactLaunch=w.Connecting.IsVisible && !w.Setup.IsVisible &&
-                        Math.Abs(w.Width-(view==PlayerView.Mini ? 430 : 488))*dpi.DpiScaleX<=0.501 &&
-                        Math.Abs(w.Height-(view==PlayerView.Mini ? 367 : 138))*dpi.DpiScaleY<=0.501;
+                    compactLaunch=w.Connecting.IsVisible && !w.Setup.IsVisible && w.PointToScreen(default)==microOrigin &&
+                        Math.Abs(w.Width-(view==PlayerView.Mini ? 430 : view==PlayerView.Tiny ? 488 : 280))*dpi.DpiScaleX<=0.501 &&
+                        Math.Abs(w.Height-(view==PlayerView.Mini ? 367 : view==PlayerView.Tiny ? 138 : 56))*dpi.DpiScaleY<=0.501;
                 };
                 w.Show();
                 Pump(400);
@@ -392,6 +490,8 @@ static partial class Program
             CheckStripNotice("");
             CheckStripNotice(warning);
             Press(front.MiniSwitch);
+            Check(MatchesSize(280,56) && front.MicroNotice.IsVisible && Corner()==fullCorner,"Single line keeps the corner and warning");
+            Press(front.MicroSwitch);
             Check(front.Notice.IsVisible && !front.TinyNotice.IsVisible && front.Notice.Text==warning,
                 "Leaving strip restores the inline warning");
             SetNotice("");
@@ -418,6 +518,7 @@ static partial class Program
             var movedCorner=Corner();
             Press(front.MiniSwitch);
             Press(front.MiniSwitch);
+            Press(front.MicroSwitch);
             Check(movedCorner!=fullCorner && Corner()==movedCorner,$"Expand after moving mini keeps new corner {movedCorner}, actual {Corner()}");
             Press(front.MiniSwitch);
             Check(Corner()==movedCorner,"Repeated toggle does not drift");
@@ -464,6 +565,7 @@ static partial class Program
             Check(front.SideSettings.IsOpen && front.AppearanceCard.IsVisible,"Mini settings open in a separate popup");
             Check(front.SideHost.ActualWidth>=326 && front.AppearanceCard.TranslatePoint(default,front.SideHost).X>=11,
                 "Side settings have room for the full color panel and shadow");
+
             Toggle();
             Pump(500);
             front.ResetLook.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -508,14 +610,19 @@ static partial class Program
                 RoutedEvent=UIElement.MouseRightButtonUpEvent });
             Flush();
             var modes=front.MiniSwitch.ContextMenu!;
-            Check(modes.Items.Count==3 && modes.Items[2] is MenuItem {IsChecked:true},"Right click shows the active view");
+            Check(modes.Items.Count==4 && modes.Items[2] is MenuItem {IsChecked:true},"Right click shows the active view");
+            Check(modes.Items.OfType<MenuItem>().Select(item=>item.Header as string)
+                .SequenceEqual(new[]{"完整視窗","迷你清單","精簡面板","單行播放列"}),"View names follow the switch order");
             SaveControl(modes,"Modes",(Brush)front.FindResource("PopupSurface"));
             SelectOrder(modes,1);
             Check(MatchesSize(430,367) && front.Songs.IsVisible && front.MiniSortTracks.IsVisible,"Choose five-track view directly");
+            Check(front.SideHost.Child==front.AppearanceCard,"Compact views keep the settings card attached");
             Press(front.Gear);
+            Check(front.SideSettings.IsOpen && front.AppearanceCard.IsVisible,"Mini settings reopen after choosing a view");
             ((Button)front.Swatches.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             front.Glass.Value=35;
             CaptureMini("MiniBlue");
+            Check(front.SideSettings.IsOpen && front.AppearanceCard.IsVisible,"Mini settings stay open while adjusting color");
             SaveControl(front.SideHost,"MiniSettings",Brushes.LightGray);
             front.AccountBar.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             Flush();
@@ -532,6 +639,7 @@ static partial class Program
             Check(front.MiniLibrary.IsVisible && front.Client.Text=="" && front.Songs.Tag as string=="id1","Escape discards unsubmitted credentials without restarting");
             Press(front.MiniSwitch);
             Press(front.MiniSwitch);
+            Press(front.MicroSwitch);
             Check(MatchesSize(945,650) && front.Seek.IsVisible && front.Volume.IsVisible &&
                 front.Hex.Text=="#90BCE8" && front.Glass.Value==35 && front.Library.SelectedIndex==1,"Restore size, playlist, color and opacity");
             ClickRow(front.Songs,3);
@@ -547,6 +655,7 @@ static partial class Program
             Check(front.Songs.Items[0] is Song {Index:7} && front.SortLabel.Text=="新增日期 ↓","Mini newest first");
             Press(front.MiniSwitch);
             Press(front.MiniSwitch);
+            Press(front.MicroSwitch);
             Check(front.CanvasRoot.Clip is RectangleGeometry clip && clip.Rect.Size==front.CanvasRoot.RenderSize,
                 "Rounded clip tracks resized bounds");
             Press(front.MaxButton);
@@ -555,7 +664,8 @@ static partial class Program
             Check(front.WindowState==WindowState.Normal && MatchesSize(430,367),"Maximized to mini");
             Press(front.MiniSwitch);
             Press(front.MiniSwitch);
-            Check(front.WindowState==WindowState.Maximized,"Strip back to maximized");
+            Press(front.MicroSwitch);
+            Check(front.WindowState==WindowState.Maximized,"Micro back to maximized");
             Check(front.CanvasRoot.Clip==null && front.TitleTint.CornerRadius.TopLeft==0,"Square when maximized");
             Press(front.MaxButton);
             Check(front.CanvasRoot.Clip is RectangleGeometry { RadiusX:12 },"Round when restored");

@@ -11,6 +11,7 @@ internal sealed class PlayerViews(Settings settings)
     {
         PlayerView.Full => PlayerView.Mini,
         PlayerView.Mini => PlayerView.Tiny,
+        PlayerView.Tiny => PlayerView.Micro,
         _ => PlayerView.Full
     };
 

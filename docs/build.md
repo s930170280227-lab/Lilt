@@ -12,13 +12,14 @@ dotnet run --project Tests -c Release --no-build
 dotnet run --project Tests -c Release --no-build -- --palette
 dotnet run --project Tests -c Release --no-build -- --window
 dotnet run --project Tests -c Release --no-build -- --views
+dotnet run --project Tests -c Release --no-build -- --waves
 ```
 
-輸出檔為 `publish/Lilt.exe`，執行時需安裝 .NET 10 Desktop Runtime x64。上列測試以模擬資料驗證播放請求、授權回呼、配色與視窗操作，會在執行目錄產生測試截圖及報告。`--window` 會開啟測試視窗。`--views` 以獨立設定驗證模式切換、重啟還原與連線失敗時的畫面。只測試播放邏輯時可用 `--playback`。請勿將真實帳號、金鑰或本機的 Soloist 檔案加入版本控制。
+輸出檔為 `publish/Lilt.exe`，執行時需安裝 .NET 10 Desktop Runtime x64。上列測試以模擬資料驗證播放請求、授權回呼、配色與視窗操作，會在執行目錄產生測試截圖及報告。`--window` 會開啟測試視窗。`--views` 以獨立設定驗證模式切換、重啟還原與連線失敗時的畫面。用 `--waves` 檢查音波、音量訊號中斷與恢復。只測試播放邏輯時可用 `--playback`。請勿將真實帳號、金鑰或本機的 Soloist 檔案加入版本控制。
 
-The output is a framework-dependent single file in `publish/Lilt.exe`. The tests above use sample data. The window suite opens test windows and captures screenshots. Run `--views` to test view persistence across restarts and recovery from a failed connection. The optional `--device-check` diagnostic uses your signed-in Spotify account and is separate from these tests.
+The output is a framework-dependent single file in `publish/Lilt.exe`. The tests above use sample data. The window suite opens test windows and captures screenshots. Run `--views` to test view persistence across restarts and recovery from a failed connection. Run `--waves` for playback animation and meter recovery. The optional `--device-check` diagnostic uses your signed-in Spotify account and is separate from these tests.
 
-- `Lilt/UI`　一般、迷你與超迷你視窗、佈景和控制列。`PlayerViews` 區分目前畫面和上次選擇，`PlayerNotices` 決定訊息的顯示順序。
+- `Lilt/UI`　完整視窗、迷你清單、精簡面板、單行播放列、佈景和控制列。`PlayerViews` 區分目前畫面和上次選擇，`PlayerNotices` 決定訊息的顯示順序。
 - `Lilt/Security`　OAuth PKCE、本機回呼、DPAPI 與設定檔。`ConnectionSetup` 檢查登入和自動重連條件。
 - `Lilt/Spotify`　Web API 與資料模型
 - `Lilt/Playback`　Soloist 下載、數位簽章驗證及本機通訊。`PlaybackSession` 管理預覽、已確認的播放狀態與同步請求。

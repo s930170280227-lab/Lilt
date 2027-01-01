@@ -195,7 +195,7 @@
   <Setter Property="Template"><Setter.Value>
    <ControlTemplate TargetType="Button">
     <Grid Background="Transparent">
-     <Grid x:Name="KeyFaceArea">
+     <Grid x:Name="KeyFaceArea" Margin="{TemplateBinding Padding}">
      <Border x:Name="Lift" Style="{StaticResource KeyShape}" Background="#60051F35" Margin="0,2,0,-2" IsHitTestVisible="False">
       <Border.Effect><BlurEffect Radius="4"/></Border.Effect>
      </Border>
@@ -226,6 +226,10 @@
      <Trigger Property="Tag" Value="Mini">
       <Setter TargetName="KeyFaceArea" Property="Margin" Value="7"/>
       <Setter TargetName="Symbol" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX=".75" ScaleY=".75"/></Setter.Value></Setter>
+     </Trigger>
+     <Trigger Property="Tag" Value="Micro">
+      <Setter TargetName="KeyFaceArea" Property="Margin" Value="4"/>
+      <Setter TargetName="Symbol" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX=".8" ScaleY=".8"/></Setter.Value></Setter>
      </Trigger>
      <Trigger Property="Tag" Value="Primary">
       <Setter TargetName="Lift" Property="Background" Value="#AB003E43"/>

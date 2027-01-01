@@ -13,6 +13,7 @@ internal sealed class Soloist(LocalStore store) : IDisposable
     public DateTime? Expires { get; private set; }
     public string Version { get; private set; } = "";
     public bool Running => engine is { HasExited:false };
+    internal int ProcessId => engine?.Id ?? 0;
 
     internal static ProcessStartInfo Command(string path, params string[] args)
     {

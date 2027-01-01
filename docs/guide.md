@@ -1,4 +1,4 @@
-# Lilt 1.8.5 使用說明
+# Lilt 1.9.0 使用說明
 
 [首次登入](#首次登入) · [播放與外觀](#播放與外觀) · [常見問題](#常見問題) · [資料與解除連結](#資料與解除連結) · [English](#english)
 
@@ -95,17 +95,29 @@ http://127.0.0.1:43829/callback
 
 ## 播放與外觀
 
-按「設定」左邊的小視窗圖示，依序切換 **一般 → 迷你 → 超迷你 → 一般**。在同一顆按鈕上按右鍵就能直接選擇。切換時會盡量固定視窗右下角。
+按「設定」旁的視窗圖示，依序切換 **完整視窗 → 迷你清單 → 精簡面板 → 單行播放列**。再按單行播放列最左邊的展開鍵，就會回到完整視窗。想直接切換時，在同一顆按鈕上按右鍵。
 
-**重新開啟**　Lilt 會記住最後選擇的模式。舉例來說，在超迷你模式關閉 Lilt，下次自動連線時就會以超迷你尺寸開啟。需要登入或連線失敗時，會先顯示完整設定畫面，連線成功後再回到原本的模式。
+<p align="center"><img src="images/Modes.png" width="158" alt="右鍵選擇四種視窗，勾號代表目前的視窗"></p>
 
-| 迷你模式播放清單 | 按 ☰ 切換歌單 |
+**位置與重開**　切換大小時，視窗會盡量固定在原本的右下角。正常關閉後，Lilt 會記住最後選擇的視窗和位置。第一次升級請先把視窗拖到想要的地方，再關閉一次。若原本的螢幕已拔除，視窗會移回可見範圍。需要登入時會先顯示完整設定畫面，連線成功後再回到原本的視窗。
+
+### 單行播放列怎麼移動？
+
+<p align="center"><img src="images/MicroBar.png" width="280" alt="最左邊為展開鍵，右側依序為上一首、播放或暫停、下一首"></p>
+
+- 按住歌名、音波或按鈕拖曳就能移動整列。按一下右側的按鈕可切換歌曲、播放或暫停。
+- 要換歌單、調音量或切換裝置，先按最左邊的展開鍵，或在上面按右鍵選「精簡面板」。調整外觀可直接按 Ctrl + 逗號。
+- 本機播放時，歌手旁的音波跟著 Soloist 輸出的音量起伏。其他視窗的音波在左上角。遠端播放或音量表持續沒有變化時會改用循環動畫，訊號恢復後再跟隨音量。暫停時音波會靜止。提示出現時，將滑鼠移到 ⓘ 即可閱讀。
+
+### 迷你清單怎麼換歌單？
+
+| 迷你清單 | 按 ☰ 切換歌單 |
 | :---: | :---: |
 | <img src="images/MiniDark.png" width="365" alt="五首歌、播放鍵、音量與播放裝置"> | <img src="images/MiniLibrary.png" width="365" alt="已按讚的歌曲與我的歌單選單"> |
 
-### 超迷你模式怎麼選歌？
+### 精簡面板怎麼選歌？
 
-<p align="center"><img src="images/TinyLight.png" width="488" alt="超迷你播放列，歌名左側是三條線按鈕"><br><img src="images/TinyLibrary.png" width="488" alt="左欄選歌單，右欄點歌，音波標出正在播放的歌曲"></p>
+<p align="center"><img src="images/TinyLight.png" width="488" alt="精簡面板，歌名左側是三條線按鈕"><br><img src="images/TinyLibrary.png" width="488" alt="左欄選歌單，右欄點歌，音波標出正在播放的歌曲"></p>
 
 1. 按歌名左側的 **☰**，展開歌單和歌曲。若視窗靠近螢幕底部，面板會優先利用上方空間。
 2. 在左欄選「已按讚的歌曲」或你的歌單。右欄可以用滾輪往下找，停在歌名上可查看全名。音波代表正在播放，滑鼠移到其他可播放歌曲時會看到 ▶。
@@ -113,14 +125,14 @@ http://127.0.0.1:43829/callback
 
 **查看狀態訊息**　播放、連線或更新有提示時，標題列的 Lilt 旁會出現 ⓘ。將滑鼠移到圖示上即可閱讀完整訊息。訊息出現或消失時，播放列和已展開的歌單都會留在原位。
 
-<p align="center"><img src="images/TinyNotice.png" width="488" alt="深色超迷你模式，Lilt 旁出現資訊圖示，播放列維持原位"></p>
+<p align="center"><img src="images/TinyNotice.png" width="488" alt="深色精簡面板，Lilt 旁出現資訊圖示，播放列維持原位"></p>
 
 ### 播放和排序
 
-- **播放**　一般模式雙擊歌曲。迷你模式預設顯示五首，按 ☰ 換歌單。兩種小視窗都能單擊歌曲播放，也可以選取後按 Enter。底部可切換順序、歌單循環和隨機播放。
-- **[歌曲排序](images/MiniTrackOrder.png)**　一般模式按「播放歌單」旁的排序鍵，迷你模式按 ☰ 旁的 ⇅，超迷你模式按右欄上方的 ⇅。預設按新增日期由新到舊，再選同一欄可反向。重新點歌後，接下來的歌曲會依新順序播放。Spotify 上的歌單順序不會改變。
-- **音量與裝置**　右下角的喇叭可調整音量，旁邊的裝置選單可以切換手機與電腦。部分手機需用實體音量鍵。
-- **外觀**　按齒輪或 Ctrl + 逗號調整背景色、深淺模式與透明度。三種視窗共用設定。預設 0% 時毛玻璃效果最明顯。Lilt 只模糊自己的背景色塊，文字和圖示保持清晰。拉到 100% 時，面板之間會透出原本的桌面，標題列仍維持不透明。
+- **播放**　完整視窗雙擊歌曲。迷你清單預設顯示五首，按 ☰ 換歌單。迷你清單和精簡面板都能單擊歌曲播放，也可以選取後按 Enter。底部可切換順序、歌單循環和隨機播放。
+- **[歌曲排序](images/MiniTrackOrder.png)**　完整視窗按「播放歌單」旁的排序鍵，迷你清單按 ☰ 旁的 ⇅，精簡面板按右欄上方的 ⇅。預設按新增日期由新到舊，再選同一欄可反向。重新點歌後，接下來的歌曲會依新順序播放。Spotify 上的歌單順序不會改變。
+- **音量與裝置**　在完整視窗、迷你清單或精簡面板，按右下角的喇叭可調整音量，旁邊的裝置選單可以切換手機與電腦。部分手機需用實體音量鍵。
+- **外觀**　按 Ctrl + 逗號或點選齒輪調整背景色、深淺模式與透明度。四種視窗共用設定。預設 0% 時毛玻璃效果最明顯。Lilt 只模糊自己的背景色塊，文字和圖示保持清晰。拉到 100% 時，面板之間會透出原本的桌面，標題列仍維持不透明。
 - **離開帳號設定**　按「返回播放器」或 Esc 即可返回，不會重啟播放器。
 
 ## 常見問題
@@ -155,13 +167,18 @@ Lilt 向 Spotify 讀取帳號、個人歌單、已按讚歌曲、封面、播放
 
 ### Switching views and playing a track
 
-Click the small window icon beside **設定** to cycle through **一般模式** (Full), **迷你模式** (Mini), **超迷你模式** (compact bar) and back to Full. Right-click the same button to choose directly.
+Click the window icon next to **設定** to cycle through the views. Right-click the same button to choose directly. In the single-row player, use the expand button on the far left.
 
-Lilt remembers the last view you chose. For example, if you close the compact bar, Lilt uses that size while reconnecting. If you need to sign in again, the full setup window opens temporarily. Your chosen view returns once you connect.
+- **完整視窗 · Full window** — Double-click a track, or select one and press Enter.
+- **迷你清單 · Mini list** — Scroll the five-track list and click once to play. Use ☰ to change playlists.
+- **精簡面板 · Compact panel** — Open ☰, choose a playlist on the left and click a track on the right. Use ⇅ to sort. Press Esc or click outside to dismiss the panel. Hover over ⓘ to read a message.
+- **單行播放列 · Single-row player** — Drag anywhere, including the controls, to move the player. A click operates the button. Click the leftmost button to return to the full window. Switch to a larger view to change volume, device or playlist.
 
-- **Full** — Double-click a track, or select one and press Enter.
-- **Mini** — Scroll the five-track list and click once to play. Use ☰ to change playlists.
-- **Compact bar** — Open ☰, choose a playlist on the left, then click a track on the right. Hover over ⓘ beside Lilt to read status messages without resizing the bar. The panel closes when you choose a playable track. Press Esc or click outside to dismiss it without playing. Use ⇅ above the right column to sort songs. Hover over ⓘ beside Lilt to read a status message. The controls stay in place even when a message spans several lines. All three views share sorting and appearance settings. Open **設定** (Ctrl + comma) to change the color, theme or transparency. The frost is strongest at 0%. Lilt blurs its own background colors, keeping text and icons sharp. At 100% the desktop shows through the gaps without blur and the title bar stays opaque.
+Lilt reopens in the last view and position. After upgrading, move the window and close it once to save the position. If a screen is disconnected, Lilt moves the window back into view. Signing in temporarily opens the full setup window.
+
+The wave beside Lilt or the artist follows local Soloist output levels. Remote playback or an unchanging meter uses a looping animation until the signal returns. Pausing stops the wave. Lilt reads levels only and does not record audio or use the microphone.
+
+Press Ctrl + comma in any view to change the shared theme, color and transparency. Frost is strongest at 0%. At 100% the desktop shows through the gaps between panels.
 
 **Dashboard screenshots** · [Create app](images/SpotifyCreateApp.png) → [Open Settings](images/SpotifyAppHome.png) → [Copy Client ID](images/SpotifyAppSettings.png). Spotify’s screenshots show sample values. Use the Lilt redirect URI above and your own Client ID.
 

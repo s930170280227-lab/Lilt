@@ -14,6 +14,8 @@ public partial class MainWindow
     void PrepareResume(object sender,RoutedEventArgs e)
     {
         Loaded-=PrepareResume;
+        RestoreFullPosition();
+        if (settings.Maximized) WindowState=WindowState.Maximized;
         if (views.Preferred==PlayerView.Full || !Setup.IsVisible || !connection.CanResume) return;
         // Use the saved size during automatic connection, before the first frame is painted.
         Setup.Visibility=Visibility.Collapsed;
