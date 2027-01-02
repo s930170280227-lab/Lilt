@@ -45,12 +45,12 @@
             ToolTip="切換到迷你清單 · 右鍵選擇視窗" AutomationProperties.Name="切換到迷你清單" Click="ToggleMini"
             MouseRightButtonUp="ChooseView" PreviewKeyDown="ViewShortcut">
      <Grid Width="18" Height="15">
-      <Border BorderThickness="1.4" BorderBrush="{DynamicResource Dark}" CornerRadius="2.5"/>
-      <Border x:Name="ModeIndicator" Background="{DynamicResource Dark}" Width="8.5" Height="6" CornerRadius="1"
+      <Border BorderThickness="1.4" BorderBrush="{DynamicResource UtilityIcon}" CornerRadius="2.5"/>
+      <Border x:Name="ModeIndicator" Background="{DynamicResource UtilityIcon}" Width="8.5" Height="6" CornerRadius="1"
               HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,3,3"/>
      </Grid>
     </Button>
-    <Button x:Name="Gear" Height="34" Background="Transparent" Foreground="{DynamicResource Dark}" ToolTip="設定 (Ctrl+,)" AutomationProperties.Name="設定" Click="ToggleAppearance">
+    <Button x:Name="Gear" Height="34" Background="Transparent" Foreground="{DynamicResource UtilityIcon}" ToolTip="設定 (Ctrl+,)" AutomationProperties.Name="設定" Click="ToggleAppearance">
      <StackPanel Orientation="Horizontal">
       <TextBlock FontFamily="{StaticResource Icons}" FontSize="16" Text="&#xE713;" Margin="0,0,6,0"/>
       <TextBlock Text="設定" FontWeight="SemiBold"/>
@@ -197,7 +197,7 @@
        <Button x:Name="Previous" Style="{StaticResource Transport}" ToolTip="上一首" AutomationProperties.Name="上一首" Click="Command" Margin="9,0">
         <Path Width="20" Height="20" Fill="{DynamicResource Ink}" Data="{StaticResource SkipSymbol}" RenderTransformOrigin=".5,.5"><Path.RenderTransform><RotateTransform Angle="180"/></Path.RenderTransform></Path>
        </Button>
-       <Button x:Name="Play" Style="{StaticResource Transport}" Background="{DynamicResource Teal}" Width="44" Height="44" Foreground="{DynamicResource ButtonText}" ToolTip="播放 / 暫停" AutomationProperties.Name="播放" Click="Command" Tag="Primary">
+       <Button x:Name="Play" Style="{StaticResource Transport}" Background="{DynamicResource AccentFill}" Width="44" Height="44" Foreground="{DynamicResource ButtonText}" ToolTip="播放 / 暫停" AutomationProperties.Name="播放" Click="Command" Tag="Primary">
         <Path x:Name="PlayGlyph" Width="24" Height="24" Fill="{DynamicResource ButtonText}" Data="{StaticResource PlaySymbol}"/>
        </Button>
        <Button x:Name="Next" Style="{StaticResource Transport}" ToolTip="下一首" AutomationProperties.Name="下一首" Click="Command" Margin="9,0,0,0">
@@ -230,7 +230,7 @@
      <StackPanel x:Name="MiniBrowse" Visibility="Collapsed" HorizontalAlignment="Left" Orientation="Horizontal">
       <Button x:Name="MiniLibrary" Style="{StaticResource Icon}" Margin="0,0,8,0"
               ToolTip="我的歌單" AutomationProperties.Name="我的歌單" Click="ToggleMiniPanel">
-       <Path Stroke="{DynamicResource Teal}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1 2 H18 M1 8 H18 M1 14 H18"/>
+       <Path Stroke="{DynamicResource LibraryIcon}" StrokeThickness="1.9" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1 2 H18 M1 8 H18 M1 14 H18"/>
       </Button>
       <StackPanel x:Name="TinyNow" Width="104" VerticalAlignment="Center" Visibility="Collapsed">
        <TextBlock Text="{Binding Text,ElementName=TrackName}" ToolTip="{Binding Text,ElementName=TrackName}" FontWeight="SemiBold" FontSize="15"/>
@@ -244,7 +244,7 @@
               ToolTip="{Binding ToolTip,ElementName=Volume}" AutomationProperties.Name="音量" Click="ToggleMiniPanel"
               PreviewMouseWheel="AdjustVolume" MouseLeave="LeaveVolume" Margin="0,0,8,0"/>
       <Button x:Name="MiniDevices" Style="{StaticResource Icon}" Content="{Binding Text,ElementName=DeviceIcon}" FontSize="18"
-              Foreground="{DynamicResource Dark}" ToolTip="{Binding ToolTip,ElementName=Devices}" AutomationProperties.Name="播放裝置" Click="OpenDevices"/>
+              Foreground="{DynamicResource UtilityIcon}" ToolTip="{Binding ToolTip,ElementName=Devices}" AutomationProperties.Name="播放裝置" Click="OpenDevices"/>
      </StackPanel>
     </Grid>
     </DockPanel>
@@ -255,7 +255,7 @@
             shell:WindowChrome.IsHitTestVisibleInChrome="True" Click="ToggleMini"
             MouseRightButtonUp="ChooseView" PreviewKeyDown="ViewShortcut"
             ToolTip="返回完整視窗 · 右鍵選擇視窗" AutomationProperties.Name="返回完整視窗">
-     <Path Width="20" Height="20" Stroke="{DynamicResource Dark}" StrokeThickness="1.8" StrokeLineJoin="Round"
+     <Path Width="20" Height="20" Stroke="{DynamicResource UtilityIcon}" StrokeThickness="1.8" StrokeLineJoin="Round"
            StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M11,3 H17 V9 M17,3 L11,9 M9,17 H3 V11 M3,17 L9,11"/>
     </Button>
     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,4,0" Background="Transparent" Cursor="SizeAll">
@@ -403,7 +403,54 @@
       </ToggleButton>
       <TextBlock Text="深色模式"/>
      </DockPanel>
-     <DockPanel Height="38" Margin="0,5,0,0">
+     <DockPanel Margin="0,2,0,4">
+      <Button x:Name="ColorMode" DockPanel.Dock="Right" Margin="0,0,-6,0" Style="{StaticResource Link}" Click="SwitchColorMode">
+       <StackPanel Orientation="Horizontal">
+        <TextBlock x:Name="ColorModeLabel" Text="進階調色"/>
+        <Path x:Name="ColorArrow" Data="M1,1 L5,5 1,9" Stroke="{Binding Foreground,ElementName=ColorMode}" StrokeThickness="1.5"
+              StrokeLineJoin="Round" VerticalAlignment="Center" Margin="7,0,1,0" RenderTransformOrigin=".5,.5"/>
+       </StackPanel>
+      </Button>
+      <TextBlock x:Name="ColorHeading" Text="配色組合" FontWeight="SemiBold"/>
+     </DockPanel>
+     <Grid MinHeight="156">
+      <UniformGrid x:Name="ColorPresets" Rows="2" Columns="3" Margin="-4,0">
+       <UniformGrid.Resources>
+        <Style TargetType="RadioButton">
+         <Setter Property="Margin" Value="4,8"/>
+         <Setter Property="Cursor" Value="Hand"/>
+         <Setter Property="Template"><Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+           <Grid>
+            <Border x:Name="Tile" Background="Transparent" CornerRadius="12" BorderThickness="1"/>
+            <Grid Width="62" Height="38">
+             <Ellipse Width="36" Height="36" HorizontalAlignment="Left" Fill="{TemplateBinding Background}"
+                      Stroke="{DynamicResource FieldBorder}" StrokeThickness="1"/>
+             <Grid Width="38" Height="38" HorizontalAlignment="Right">
+              <Ellipse Fill="{TemplateBinding BorderBrush}" Stroke="{DynamicResource PopupSurface}" StrokeThickness="2"/>
+              <Path x:Name="Tick" Visibility="Hidden" Data="M1,6 L5,10 13,2" Stroke="{TemplateBinding Background}"
+                    StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
+             </Grid>
+            </Grid>
+           </Grid>
+           <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{Binding BorderBrush,RelativeSource={RelativeSource TemplatedParent}}"/></Trigger>
+            <Trigger Property="IsChecked" Value="True">
+             <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+             <Setter TargetName="Tile" Property="BorderBrush" Value="{Binding BorderBrush,RelativeSource={RelativeSource TemplatedParent}}"/>
+             <Setter TargetName="Tile" Property="BorderThickness" Value="2"/>
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource Ink}"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter Property="Opacity" Value=".8"/></Trigger>
+           </ControlTemplate.Triggers>
+          </ControlTemplate>
+         </Setter.Value></Setter>
+        </Style>
+       </UniformGrid.Resources>
+      </UniformGrid>
+      <StackPanel x:Name="AdvancedColors" Visibility="Collapsed">
+     <DockPanel Height="38">
       <Grid DockPanel.Dock="Right">
        <Button x:Name="ColorPreview" HorizontalAlignment="Right" Padding="5,4" Click="EditColor" ToolTip="背景色碼" AutomationProperties.Name="背景色碼">
         <StackPanel Orientation="Horizontal">
@@ -416,6 +463,21 @@
       <TextBlock Text="背景顏色"/>
      </DockPanel>
      <UniformGrid x:Name="Swatches" Rows="1" Margin="-5,0,-5,0"/>
+     <DockPanel Height="38" Margin="0,7,0,0">
+      <Grid DockPanel.Dock="Right">
+       <Button x:Name="AccentPreview" HorizontalAlignment="Right" Padding="5,4" Click="EditColor" ToolTip="編輯強調色碼" AutomationProperties.Name="強調色碼">
+        <StackPanel Orientation="Horizontal">
+         <Border x:Name="AccentSample" Width="32" Height="18" CornerRadius="5" BorderThickness="1" BorderBrush="{DynamicResource FieldBorder}"/>
+         <Path Data="M1,12 L2,8 9,1 12,4 5,11 Z M7,3 L10,6" Stroke="{DynamicResource Secondary}" StrokeThickness="1.2" StrokeLineJoin="Round" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        </StackPanel>
+       </Button>
+       <TextBox x:Name="AccentHex" Visibility="Collapsed" Width="126" Style="{StaticResource Entry}" TextAlignment="Center" MaxLength="7" AutomationProperties.Name="強調色碼" TextChanged="ColorChanged" LostKeyboardFocus="NormalizeFields"/>
+      </Grid>
+      <TextBlock Text="主題強調色"/>
+     </DockPanel>
+     <UniformGrid x:Name="AccentSwatches" Rows="1" Margin="-5,0,-5,0"/>
+      </StackPanel>
+     </Grid>
      <DockPanel Margin="0,14,0,5">
       <TextBlock x:Name="GlassLabel" DockPanel.Dock="Right" Foreground="{DynamicResource Dark}" FontWeight="SemiBold"/>
       <TextBlock Text="透明度"/>

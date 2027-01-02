@@ -124,6 +124,13 @@ static partial class Program
     static void PaletteTests(LocalStore store)
     {
         var app=new Application { ShutdownMode=ShutdownMode.OnExplicitShutdown };
+        var path=Path.Combine(store.Root,"settings.json");
+        File.WriteAllText(path,"""{"DarkBackgroundColor":"#0C1925"}""");
+        Check(store.Load().DarkBackgroundColor==Settings.Charcoal,"Old default upgrades to charcoal");
+        File.WriteAllText(path,"""{"DarkBackgroundColor":"#321123"}""");
+        Check(store.Load().DarkBackgroundColor=="#321123","Custom dark tint survives upgrade");
+        store.Save(new Settings {DarkBackgroundColor="#0C1925"});
+        Check(store.Load().DarkBackgroundColor=="#0C1925","Explicit blue can be selected again");
         store.Save(new Settings { AutoUpdate=false,DarkMode=true });
         var w=new MainWindow(store);
         static void Click(Button b)=>b.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
@@ -148,7 +155,59 @@ static partial class Program
         }
         Click(w.Gear);
         var initial=Colors();
-        Check(initial.Length==6 && initial[0]=="#0C1925","Dark defaults");
+        Check(initial.Length==6 && initial[0]=="#17181A","Dark defaults");
+        RadioButton Pair(int i)=>(RadioButton)w.ColorPresets.Children[i];
+        void Choose(int i)=>Pair(i).RaiseEvent(new RoutedEventArgs(RadioButton.ClickEvent));
+        Check(w.ColorPresets.Children.Count==6 && Pair(0).IsChecked==true &&
+            w.AdvancedColors.Visibility==Visibility.Collapsed,"Open on six combinations with charcoal mint checked");
+        w.Glass.Value=24;
+        Choose(5);
+        Check(Pair(5).IsChecked==true && Pair(0).IsChecked==false && w.Hex.Text=="#141512" &&
+            w.AccentHex.Text=="#FFE783" && w.Glass.Value==24 && Colors().SequenceEqual(initial),
+            "A pair changes both colors without consuming swatches or resetting transparency");
+        Click(w.Gear);
+        w.Close();
+        w=new MainWindow(store);
+        Click(w.Gear);
+        Check(Pair(5).IsChecked==true && Colors().SequenceEqual(initial),"Lemon preset persists without replacing a custom slot");
+        Theme();
+        Check(Pair(0).IsChecked==true && Pair(0).Content==null &&
+            System.Windows.Automation.AutomationProperties.GetName(Pair(0))=="背景 #EFFAF9　強調色 #087D79",
+            "Light pair has no visible label and exposes both colors to screen readers");
+        Choose(3);
+        Check(w.Hex.Text=="#FFE0EF" && w.AccentHex.Text=="#B82267","Light pair updates both fields");
+        Theme();
+        Check(Pair(5).IsChecked==true,"Switching back restores the selected dark pair");
+        Click(w.ResetLook);
+        Check(Pair(0).IsChecked==true && w.Glass.Value==0,"Restore default selects the first pair");
+        Theme();
+        Click(w.ResetLook);
+        Theme();
+        Click(w.ColorMode);
+        Color BrushColor(string key)=>((SolidColorBrush)w.FindResource(key)).Color;
+        void EditAccent(string code)
+        {
+            Click(w.AccentPreview);
+            w.AccentHex.Text=code;
+            Blank();
+        }
+        Check(w.AccentHex.Text=="#68DED0" && w.AccentSwatches.Children.Count==7,"Independent mint palette");
+        Click((Button)w.AccentSwatches.Children[1]);
+        Check(w.Hex.Text==Settings.Charcoal && w.AccentHex.Text=="#FFBC91" &&
+            ((SolidColorBrush)w.Play.Background).Color.ToString()=="#FFFFBC91" &&
+            ((SolidColorBrush)w.MicroWave.Stroke).Color==((SolidColorBrush)w.TitleWave.Stroke).Color &&
+            BrushColor("Teal").ToString()=="#FFFFBC91","Peach reaches playback and both waves without tinting the background");
+        Click((Button)w.Swatches.Children[1]);
+        Click(w.ColorMode);
+        Check(Pair(1).IsChecked==true,"Advanced edits match the corresponding preset");
+        Click(w.ColorMode);
+        EditAccent("001122");
+        Check(BrushColor("ButtonText")==System.Windows.Media.Colors.White &&
+            BrushColor("Teal")!=BrushColor("AccentFill"),"Dark custom fill has visible text and adjusted symbols");
+        EditAccent("ffbb93");
+        EditAccent("#xx");
+        Check(w.AccentHex.Text=="#FFBB93" && BrushColor("ButtonText")==System.Windows.Media.Colors.Black &&
+            Colors().SequenceEqual(initial),"Invalid accent restores last valid value and preserves background swatches");
         Click(w.ColorPreview);
         w.Hex.Text="123456";
         w.Hex.Text="400080";
@@ -157,9 +216,14 @@ static partial class Program
         Check(w.Appearance.Visibility==Visibility.Visible && w.Hex.Visibility==Visibility.Collapsed &&
             w.ColorPreview.Visibility==Visibility.Visible && w.Hex.Text=="#400080","Blank area exits only the code editor");
         Check(Colors()[0]=="#400080" && Colors().Skip(1).SequenceEqual(initial.Skip(1)),"One new color replaces one slot");
+        Check(w.AccentHex.Text=="#FFBB93" && BrushColor("AccentFill").ToString()=="#FFFFBB93",
+            "Background edits leave the chosen accent intact");
         Check(PressSurface(w.AppearanceCard) && w.Appearance.Visibility==Visibility.Collapsed &&
             store.Load().DarkBackgroundColor=="#400080","Second blank click saves and closes the entire panel");
         Click(w.Gear);
+        Check(w.ColorHeading.Text.Contains("自訂") && w.ColorPresets.Children.OfType<RadioButton>().All(p=>p.IsChecked==false),
+            "Custom colors reopen without an unrelated preset selected");
+        Click(w.ColorMode);
         w.CanvasRoot.Measure(new Size(1120,740));
         w.CanvasRoot.Arrange(new Rect(0,0,1120,740));
         w.CanvasRoot.UpdateLayout();
@@ -173,6 +237,7 @@ static partial class Program
         Click(w.Gear);
         Check(PressSurface(w.TitleTint) && w.Appearance.Visibility==Visibility.Collapsed,"Title bar space closes panel");
         Click(w.Gear);
+        Click(w.ColorMode);
         Edit("#29625e");
         Edit("#400080");
         Edit("#1");
@@ -188,6 +253,8 @@ static partial class Program
         Check(w.Hex.Text=="#29625E","Updated swatch selects its current color");
         Theme();
         Check(Colors()[0]=="#EFFAF9","Light palette remains independent");
+        Check(w.AccentHex.Text=="#087D79","Light accent independent of dark edits");
+        EditAccent("#7442AA");
         Edit("#A1B2C3");
         Theme();
         Click(w.Gear);
@@ -196,19 +263,67 @@ static partial class Program
         w=new MainWindow(store);
         Click(w.Gear);
         Check(Colors().SequenceEqual(expected) && w.Hex.Text=="#29625E","Palette and selection survive restart");
+        Check(w.AccentHex.Text=="#FFBB93" && w.AccentSwatches.Children.OfType<Button>().Any(b=>b.Tag as string=="#FFBB93"),
+            "Accent and custom swatch survive restart");
+        Click(w.ColorMode);
         Edit("#445566");
         Check(Colors()[1]=="#445566","Next slot survives restart");
         w.Glass.Value=46;
         Click(w.ResetLook);
         Check(Colors().SequenceEqual(initial) && w.Hex.Text==initial[0] && w.Glass.Value==0,"Restore original palette, background and opacity");
+        Check(w.AccentHex.Text=="#68DED0","Reset restores original dark accent");
         Theme();
+        Check(w.AccentHex.Text=="#7442AA","Reset leaves light accent intact");
         Check(Colors()[0]=="#A1B2C3","Reset leaves other theme intact");
         w.Close();
+        store.Save(new Settings { DarkMode=true,AutoUpdate=false, DarkBackgroundColor="#123456",
+            DarkPalette=new(){ Colors=["#123456","#10352F","#162B51","#32234B","#421F30","#422F21"],Next=1 },
+            DarkAccents=new(){ Colors=["#68DED0","#FFB28B","#91C9FF","#C7ACFF","#FFA2B6","#F4D489"] } });
+        w=new MainWindow(store);
+        Check(w.Hex.Text=="#123456" && Colors()[1]=="#10352F" && ((Button)w.AccentSwatches.Children[1]).Tag as string=="#FFBC91",
+            "Upgrade refreshes stock colors and preserves a customized palette and selection");
+        w.Close();
+        foreach (var accent in new[]{"#86DFFF","#DDAA77"})
+        {
+            store.Save(new Settings { DarkMode=true,AutoUpdate=false,DarkBackgroundColor="#142D45",DarkAccentColor=accent,
+                DarkPalette=new(){ Colors=["#252423","#3C2636","#142D45","#421F3B","#292053","#123438"] } });
+            w=new MainWindow(store);
+            Check(w.Hex.Text==(accent=="#86DFFF" ? "#101923" : "#142D45") && w.AccentHex.Text==accent,
+                "Only an exact previous dark preset changes its base for "+accent);
+            w.Close();
+        }
         app.Shutdown();
+    }
+
+    static void CapturePresets(MainWindow w,string file)
+    {
+        var size=w.CanvasRoot.RenderSize;
+        var width=(int)Math.Ceiling(size.Width)+16;
+        var height=(int)Math.Ceiling(size.Height)+16;
+        var frame=new RenderTargetBitmap(width*3,height*2,96,96,PixelFormats.Pbgra32);
+        for (int i=0;i<6;i++)
+        {
+            var choice=(RadioButton)w.ColorPresets.Children[i];
+            choice.RaiseEvent(new RoutedEventArgs(RadioButton.ClickEvent));
+            Pump(320);
+            Check(choice.IsChecked==true && ((SolidColorBrush)w.Play.Background).Color==((SolidColorBrush)choice.BorderBrush).Color &&
+                ((SolidColorBrush)w.CanvasRoot.Background).Color==((SolidColorBrush)choice.Background).Color,
+                $"{file} {i+1} matches both swatches");
+            var visual=new DrawingVisual();
+            using (var ctx=visual.RenderOpen())
+                ctx.DrawRectangle(new VisualBrush(w.CanvasRoot),null,new Rect(new Point(i%3*width+8,i/3*height+8),size));
+            frame.Render(visual);
+        }
+        using var output=File.Create(file+".png");
+        var encoder=new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(frame));
+        encoder.Save(output);
     }
 
     static void SaveControl(FrameworkElement control,string file,Brush background,int scale=2)
     {
+        // Render popup roots directly so the shadow doesn't shift their content in a VisualBrush.
+        bool popupRoot=control is ContextMenu || control.Parent is System.Windows.Controls.Primitives.Popup;
         var bounds=new Rect(control.RenderSize);
         var frame=new RenderTargetBitmap((int)Math.Ceiling(bounds.Width*scale),(int)Math.Ceiling(bounds.Height*scale),
             96*scale,96*scale,PixelFormats.Pbgra32);
@@ -216,11 +331,11 @@ static partial class Program
         using (var ctx=surface.RenderOpen())
         {
             ctx.DrawRectangle(background,null,bounds);
-            if (control is not ContextMenu)
+            if (!popupRoot)
                 ctx.DrawRectangle(new VisualBrush(control) {Stretch=Stretch.None},null,bounds);
         }
         frame.Render(surface);
-        if (control is ContextMenu) frame.Render(control);
+        if (popupRoot) frame.Render(control);
         using var output=File.Create(file+".png");
         var encoder=new PngBitmapEncoder();
         encoder.Frames.Add(BitmapFrame.Create(frame));

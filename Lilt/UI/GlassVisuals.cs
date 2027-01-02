@@ -199,10 +199,25 @@ public sealed class PlaybackWave : FrameworkElement
 public sealed class GlassPane : Border
 {
     internal ImageBrush? CaptionLight { get; set; }
+    bool darkGlass;
+    internal void SetDarkGlass(bool dark)
+    {
+        if (darkGlass==dark) return;
+        darkGlass=dark;
+        InvalidateVisual();
+    }
 
     // Blur the colored light once at a fixed resolution. Resizing, scrolling
     // and changing transparency only scale or blend the frozen texture.
     public static ImageBrush FrostedLight { get; }=CreateLight();
+    public static ImageBrush NeutralLight { get; }=CreateNeutralLight();
+    static ImageBrush CreateNeutralLight()
+    {
+        var grey=new FormatConvertedBitmap((BitmapSource)FrostedLight.ImageSource,PixelFormats.Gray8,null,0);
+        var brush=new ImageBrush(grey);
+        brush.Freeze();
+        return brush;
+    }
     static ImageBrush CreateLight()
     {
         var light=new DrawingVisual { Effect=new BlurEffect { Radius=36, KernelType=KernelType.Gaussian } };
@@ -310,6 +325,7 @@ public sealed class GlassPane : Border
         base.OnRender(dc);
         // The opaque caption needs its own frost. Fade the rim out at the top
         // so it never forms a white line against the maximized window edge.
+        if (darkGlass) dc.PushOpacity(.26);
         if (CaptionLight!=null)
         {
             dc.DrawRoundedRectangle(CaptionLight,null,bounds,radius,radius);
@@ -319,6 +335,7 @@ public sealed class GlassPane : Border
         radius=Math.Max(0,radius-.5);
         if (CaptionLight!=null) dc.DrawRoundedRectangle(null,CaptionEdge,bounds,radius,radius);
         else dc.DrawRoundedRectangle(Reflection,Edge,bounds,radius,radius);
+        if (darkGlass) dc.Pop();
         if (squareEdge) dc.Pop();
     }
 }

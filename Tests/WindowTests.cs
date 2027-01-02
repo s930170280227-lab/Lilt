@@ -318,6 +318,8 @@ static partial class Program
                 "Four rounded resize corners");
             Press(front.Gear);
             Check(front.Appearance.IsVisible,"Settings open");
+            Check(front.ColorPresets.IsVisible && !front.AdvancedColors.IsVisible,"Presets come first");
+            Press(front.ColorMode);
             Check(front.ColorPreview.IsVisible && !front.Hex.IsVisible,"Background color code is hidden by default");
             Press(front.ColorPreview);
             Check(front.Hex.IsVisible && !front.ColorPreview.IsVisible,"Edit code on demand");
@@ -326,6 +328,8 @@ static partial class Program
                 "Custom RGB edit updates preview");
             Press(front.Gear);
             Press(front.Gear);
+            Check(front.ColorPresets.IsVisible && front.ColorHeading.Text.Contains("自訂"),"Reopen on custom colors");
+            Press(front.ColorMode);
             Check(!front.Hex.IsVisible && front.Hex.Text=="#A1B2C3" && front.ColorPreview.IsVisible,
                 "Reopening hides the editor and keeps the custom color");
             Press(front.ResetLook);
@@ -351,7 +355,7 @@ static partial class Program
             Toggle();
             Toggle();
             Pump(520);
-            Check(front.Orbit.Phase==1 && front.Hex.Text=="#0C1925","Rapid toggles reach moon");
+            Check(front.Orbit.Phase==1 && front.Hex.Text==Settings.Charcoal,"Rapid toggles reach moon");
             Toggle();
             Pump(510);
             Press(front.Gear);
@@ -575,9 +579,54 @@ static partial class Program
             Check(front.SideSettings.IsOpen && front.AppearanceCard.IsVisible,"Mini settings open in a separate popup");
             Check(front.SideHost.ActualWidth>=326 && front.AppearanceCard.TranslatePoint(default,front.SideHost).X>=11,
                 "Side settings have room for the full color panel and shadow");
+            Pump(200);
+            SaveControl(front.SideHost,"DarkColors",Brushes.Transparent);
+            var peach=(RadioButton)front.ColorPresets.Children[1];
+            var popup=(HwndSource)PresentationSource.FromVisual(front.SideHost);
+            Check(peach.IsVisible && peach.IsEnabled &&
+                WindowFromPoint(Screen(peach,peach.ActualWidth/2,peach.ActualHeight/2))==popup.Handle,
+                "Color pair receives input in the separate settings popup");
+            var blue=(RadioButton)front.ColorPresets.Children[2];
+            Color CurrentColor(Brush brush)=>((SolidColorBrush)brush).Color;
+            var startTint=CurrentColor(front.CanvasRoot.Background);
+            var startAccent=CurrentColor(front.Play.Background);
+            blue.RaiseEvent(new RoutedEventArgs(RadioButton.ClickEvent));
+            Check(blue.IsChecked==true && front.Hex.Text=="#101923" && front.AccentHex.Text=="#86DFFF",
+                "Click updates selection and both codes immediately");
+            Pump(85);
+            var midTint=CurrentColor(front.CanvasRoot.Background);
+            var midAccent=CurrentColor(front.Play.Background);
+            bool motion=SystemParameters.ClientAreaAnimation && !SystemParameters.HighContrast;
+            Check(!motion || (midTint!=startTint && midTint!=CurrentColor(blue.Background) &&
+                midAccent!=startAccent && midAccent!=CurrentColor(blue.BorderBrush) &&
+                CurrentColor(front.TitleWave.Stroke)==midAccent),
+                "Background, wave and play pass through intermediate colors together");
+            peach.RaiseEvent(new RoutedEventArgs(RadioButton.ClickEvent));
+            Check(!motion || (CurrentColor(front.CanvasRoot.Background)==midTint &&
+                CurrentColor(front.Play.Background)==midAccent),"Rapid switch starts at the displayed colors");
+            Pump(85);
+            CaptureMini("MiniPeach");
+            Console.WriteLine($"Pair result open={front.SideSettings.IsOpen} tint={CurrentColor(front.CanvasRoot.Background)} start={startTint} accent={CurrentColor(front.Play.Background)} wave={CurrentColor(front.TitleWave.Stroke)}");
+            Check(front.SideSettings.IsOpen && front.Hex.Text=="#1D1917" && CurrentColor(front.CanvasRoot.Background)==CurrentColor(peach.Background) &&
+                ((SolidColorBrush)front.Play.Background).Color.ToString()=="#FFFFBC91" &&
+                ((SolidColorBrush)front.TitleWave.Stroke).Color==((SolidColorBrush)front.Play.Background).Color,
+                "Mini updates play, wave and backdrop to the last preset");
 
+            var presetHeight=front.SideHost.ActualHeight;
+            front.ColorMode.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump(150);
+            Check(front.AdvancedColors.IsVisible && !front.ColorPresets.IsVisible &&
+                Math.Abs(front.SideHost.ActualHeight-presetHeight)<2 && front.AccentPreview.IsVisible,
+                "Advanced mode fits the same popup and shows the selected accent");
+            SaveControl(front.SideHost,"AdvancedColors",Brushes.Transparent);
+            front.ColorMode.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump(120);
+            Check(front.ColorPresets.IsVisible && peach.IsChecked==true,"Return to presets keeps the selection");
+            CapturePresets(front,"DarkPresets");
             Toggle();
             Pump(500);
+            SaveControl(front.SideHost,"LightColors",Brushes.Transparent);
+            CapturePresets(front,"LightPresets");
             front.ResetLook.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             front.Apply(current with {Shuffle=true});
             CaptureMini("MiniLight");
@@ -629,6 +678,7 @@ static partial class Program
             Check(front.SideHost.Child==front.AppearanceCard,"Compact views keep the settings card attached");
             Press(front.Gear);
             Check(front.SideSettings.IsOpen && front.AppearanceCard.IsVisible,"Mini settings reopen after choosing a view");
+            front.ColorMode.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             ((Button)front.Swatches.Children[2]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             front.Glass.Value=35;
             CaptureMini("MiniBlue");
@@ -651,7 +701,7 @@ static partial class Program
             Press(front.MiniSwitch);
             Press(front.MicroSwitch);
             Check(MatchesSize(945,650) && front.Seek.IsVisible && front.Volume.IsVisible &&
-                front.Hex.Text=="#90BCE8" && front.Glass.Value==35 && front.Library.SelectedIndex==1,"Restore size, playlist, color and opacity");
+                front.Hex.Text=="#DDF5FF" && front.Glass.Value==35 && front.Library.SelectedIndex==1,"Restore size, playlist, color and opacity");
             ClickRow(front.Songs,3);
             Check(front.Songs.Tag as string=="id1","Full layout retains double click");
             Press(front.Gear);

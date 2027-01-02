@@ -432,7 +432,7 @@ static partial class Program
             w.Night.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         }
         SwitchTheme();
-        Check(((SolidColorBrush)w.Foreground).Color.R>220 && w.Hex.Text=="#0C1925","Dark theme and independent default tint");
+        Check(((SolidColorBrush)w.Foreground).Color.R>220 && w.Hex.Text==Settings.Charcoal,"Dark theme and independent default tint");
         Save("SetupDark",1120,740);
         SwitchTheme();
         w.ShowPlayer();
@@ -512,20 +512,21 @@ static partial class Program
         w.Songs.SelectedIndex=0;
         w.Gear.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         Check(w.Appearance.Visibility==Visibility.Visible,"Open appearance from gear");
+        w.ColorMode.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
         ((System.Windows.Controls.Button)w.Swatches.Children[2]).RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-        Check(w.Hex.Text=="#90BCE8","Preset color");
+        Check(w.Hex.Text=="#DDF5FF","Preset color");
         Check(w.Hex.Visibility==Visibility.Collapsed && w.ColorPreview.Visibility==Visibility.Visible &&
-            ((SolidColorBrush)w.ColorSample.Background).Color.ToString()=="#FF90BCE8","Preset shown as color, not a hex string");
+            ((SolidColorBrush)w.ColorSample.Background).Color.ToString()=="#FFDDF5FF","Preset shown as color, not a hex string");
         Save("Appearance",1120,740);
         SwitchFrames(w.Orbit);
         SwitchTheme();
         w.Hex.Text="#0D2132";
         Save("AppearanceDark",1120,740);
         SwitchTheme();
-        Check(w.Hex.Text=="#90BCE8","Light tint restored after switching");
+        Check(w.Hex.Text=="#DDF5FF","Light tint restored after switching");
         w.Glass.Value=52;
         w.Gear.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Button.ClickEvent));
-        Check(store.Load() is {TransparencyPercent:52,BackgroundColor:"#90BCE8"} && !File.ReadAllText(path).Contains("GlassLevel"),"Percentage persists without legacy field");
+        Check(store.Load() is {TransparencyPercent:52,BackgroundColor:"#DDF5FF"} && !File.ReadAllText(path).Contains("GlassLevel"),"Percentage persists without legacy field");
         w.Hex.Text="#EFFAF9";
         w.Glass.Value=0;
         Save("Compact",910,620);

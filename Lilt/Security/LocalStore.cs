@@ -24,7 +24,12 @@ internal sealed class Settings
     public int TransparencyPercent { get; set; } = 0;
     public string BackgroundColor { get; set; } = "#EFFAF9";
     public bool DarkMode { get; set; }
-    public string DarkBackgroundColor { get; set; } = "#0C1925";
+    public const string Charcoal="#17181A";
+    public string DarkBackgroundColor { get; set; } = Charcoal;
+    public string AccentColor { get; set; } = "#087D79";
+    public string DarkAccentColor { get; set; } = "#68DED0";
+    public SwatchPalette LightAccents { get; set; } = new();
+    public SwatchPalette DarkAccents { get; set; } = new();
     public SwatchPalette LightPalette { get; set; } = new();
     public SwatchPalette DarkPalette { get; set; } = new();
     public string Device { get; set; } = "Lilt · " + Environment.MachineName;
@@ -70,6 +75,15 @@ internal sealed class LocalStore
             using var json=JsonDocument.Parse(File.ReadAllBytes(Preferences));
             var root=json.RootElement;
             var prefs=root.Deserialize<Settings>() ?? new();
+            // Only migrate the former built-in blue on first upgrade. A later
+            // explicit selection of the same color must survive a restart.
+            if (root.ValueKind==JsonValueKind.Object && !root.TryGetProperty("DarkAccentColor",out _) &&
+                prefs.DarkBackgroundColor=="#0C1925")
+            {
+                prefs.DarkBackgroundColor=Settings.Charcoal;
+                if (prefs.DarkPalette?.Colors is ["#0C1925",..] colors && !colors.Contains(Settings.Charcoal))
+                    colors[0]=Settings.Charcoal;
+            }
             // The legacy default was unintended. Preserve other custom alpha choices.
             if (root.ValueKind==JsonValueKind.Object && !root.TryGetProperty("TransparencyPercent",out _)
                 && root.TryGetProperty("GlassLevel",out var legacy) && legacy.ValueKind==JsonValueKind.Number

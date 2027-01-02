@@ -232,12 +232,12 @@
       <Setter TargetName="Symbol" Property="RenderTransform"><Setter.Value><ScaleTransform ScaleX=".8" ScaleY=".8"/></Setter.Value></Setter>
      </Trigger>
      <Trigger Property="Tag" Value="Primary">
-      <Setter TargetName="Lift" Property="Background" Value="#AB003E43"/>
+      <Setter TargetName="Lift" Property="Background" Value="{DynamicResource AccentShadow}"/>
       <Setter TargetName="Lift" Property="Margin" Value="0,3,0,-3"/>
       <Setter TargetName="Lift" Property="Effect"><Setter.Value><BlurEffect Radius="6"/></Setter.Value></Setter>
-      <Setter TargetName="Light" Property="BorderBrush" Value="#64D4FFF8"/>
+      <Setter TargetName="Light" Property="BorderBrush" Value="#64FFFFFF"/>
       <Setter TargetName="Over" Property="Background" Value="#18FFFFFF"/>
-      <Setter Property="BorderBrush" Value="#22003C41"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentEdge}"/>
      </Trigger>
      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Over" Property="Opacity" Value="1"/></Trigger>
      <Trigger Property="IsPressed" Value="True">
@@ -261,9 +261,9 @@
   <Setter Property="Padding" Value="6,2"/><Setter Property="FontSize" Value="13"/><Setter Property="Foreground" Value="{DynamicResource Dark}"/>
  </Style>
  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-  <Setter Property="Background" Value="{DynamicResource Teal}"/><Setter Property="Foreground" Value="{DynamicResource ButtonText}"/>
+  <Setter Property="Background" Value="{DynamicResource AccentFill}"/><Setter Property="Foreground" Value="{DynamicResource ButtonText}"/>
   <Setter Property="MinHeight" Value="40"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="18,7"/>
-  <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Dark}"/></Trigger></Style.Triggers>
+  <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource AccentPressed}"/></Trigger></Style.Triggers>
  </Style>
  <Style x:Key="Entry" TargetType="Control">
   <Setter Property="Height" Value="38"/><Setter Property="Padding" Value="10,4"/><Setter Property="VerticalContentAlignment" Value="Center"/>

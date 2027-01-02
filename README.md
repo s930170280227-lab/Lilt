@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.9.0/Lilt-1.9.0-Windows-x64.zip">下載 Windows x64 · Download v1.9.0</a></strong>
-  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.9.0/Lilt-1.9.0-Windows-x64.zip.sha256">SHA-256</a>
+  <strong><a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.10.0/Lilt-1.10.0-Windows-x64.zip">下載 Windows x64 · Download v1.10.0</a></strong>
+  · <a href="https://github.com/s930170280227-lab/Lilt/releases/download/v1.10.0/Lilt-1.10.0-Windows-x64.zip.sha256">SHA-256</a>
   · <a href="docs/guide.md">首次登入圖解</a>
   · <a href="docs/guide.md#english">English guide</a>
   · <a href="docs/security.md">驗證下載檔 · Verify</a>
@@ -34,6 +34,12 @@ Lilt restores the last view and position on startup. The wave follows local play
 首次配對後，關掉 Spotify 電腦版也能用 Lilt 播放。想換到手機聽，在完整視窗右下角的 Spotify Connect 選擇裝置即可。
 
 **記憶體用量**　在 1.7.2 的 Windows 11 測量中，Lilt 含 Soloist 的 RAM 中位數為 **180 MiB**，Spotify 電腦版為 **573 MiB**，相差約 69%。兩邊播放狀態未統一。[查看測量方式與數據](docs/memory.md)
+
+## 配色與外觀 · Appearance
+
+按 **Ctrl + 逗號** 開啟外觀。深色與淺色各有六組配色，左圈是背景，右圈是強調色。點一下就能預覽。選「進階調色」可分開調整兩種顏色，按「完成」儲存。[查看配色圖解](docs/guide.md#配色與透明度)
+
+Press **Ctrl + comma** to preview six color pairs per theme. The left circle shows the background and the right shows the accent. Choose **進階調色** to edit either color, then **完成** to save. Light and dark modes remember their colors separately.
 
 ## 開始使用 · Quick start
 

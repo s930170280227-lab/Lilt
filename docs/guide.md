@@ -1,4 +1,4 @@
-# Lilt 1.9.0 使用說明
+# Lilt 1.10.0 使用說明
 
 [首次登入](#首次登入) · [播放與外觀](#播放與外觀) · [常見問題](#常見問題) · [資料與解除連結](#資料與解除連結) · [English](#english)
 
@@ -132,8 +132,19 @@ http://127.0.0.1:43829/callback
 - **播放**　完整視窗雙擊歌曲。迷你清單預設顯示五首，按 ☰ 換歌單。迷你清單和精簡面板都能單擊歌曲播放，也可以選取後按 Enter。底部可切換順序、歌單循環和隨機播放。
 - **[歌曲排序](images/MiniTrackOrder.png)**　完整視窗按「播放歌單」旁的排序鍵，迷你清單按 ☰ 旁的 ⇅，精簡面板按右欄上方的 ⇅。預設按新增日期由新到舊，再選同一欄可反向。重新點歌後，接下來的歌曲會依新順序播放。Spotify 上的歌單順序不會改變。
 - **音量與裝置**　在完整視窗、迷你清單或精簡面板，按右下角的喇叭可調整音量，旁邊的裝置選單可以切換手機與電腦。部分手機需用實體音量鍵。
-- **外觀**　按 Ctrl + 逗號或點選齒輪調整背景色、深淺模式與透明度。四種視窗共用設定。預設 0% 時毛玻璃效果最明顯。Lilt 只模糊自己的背景色塊，文字和圖示保持清晰。拉到 100% 時，面板之間會透出原本的桌面，標題列仍維持不透明。
 - **離開帳號設定**　按「返回播放器」或 Esc 即可返回，不會重啟播放器。
+
+### 配色與透明度
+
+按 **Ctrl + 逗號** 或點齒輪開啟「外觀」。四種視窗共用外觀設定，深色和淺色各自記住配色。
+
+| 配色組合 | 進階調色 |
+| :---: | :---: |
+| <img src="images/DarkColors.png" width="302" alt="左圈是背景，右圈是強調色，勾號表示目前選擇"> | <img src="images/AdvancedColors.png" width="302" alt="分開調整背景顏色和主題強調色，按鉛筆可輸入色碼"> |
+
+1. **選配色**　每種模式都有六組。左圈是背景，右圈是強調色。點一下就能預覽，勾號會移到目前選擇。深色預設為炭灰底配薄荷綠，強調色用於播放鍵、音波和正在播放的歌曲。
+2. **自己調色**　點「進階調色」，分別調整背景和強調色。按「＋」開啟 Windows 選色器，或按鉛筆輸入六位十六進位色碼。「返回組合」會保留修改，按「完成」儲存並關閉。
+3. **調透明度**　預設 0% 時毛玻璃效果最明顯。拉到 100% 時，面板之間會透出桌面，標題列仍維持不透明。按「還原預設」會重設目前模式的配色和色票，並將共用透明度設回 0%。
 
 ## 常見問題
 
@@ -178,7 +189,9 @@ Lilt reopens in the last view and position. After upgrading, move the window and
 
 The wave beside Lilt or the artist follows local Soloist output levels. Remote playback or an unchanging meter uses a looping animation until the signal returns. Pausing stops the wave. Lilt reads levels only and does not record audio or use the microphone.
 
-Press Ctrl + comma in any view to change the shared theme, color and transparency. Frost is strongest at 0%. At 100% the desktop shows through the gaps between panels.
+Press **Ctrl + comma** in any view to open [Appearance](#配色與透明度). Light and dark modes each remember a separate color pair. Select one of six pairs to preview it. The left circle shows the background and the right shows the accent used for the play button, wave and playing track.
+
+Choose **進階調色** to edit the colors separately. Use **＋** for the Windows color picker or the pencil to enter a six-digit hex code. Select **完成** to save. Transparency is shared across themes. At 100% the desktop shows through the gaps between panels. **還原預設** resets the current theme’s colors and swatches and returns transparency to 0%.
 
 **Dashboard screenshots** · [Create app](images/SpotifyCreateApp.png) → [Open Settings](images/SpotifyAppHome.png) → [Copy Client ID](images/SpotifyAppSettings.png). Spotify’s screenshots show sample values. Use the Lilt redirect URI above and your own Client ID.
 
